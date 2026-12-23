@@ -55,6 +55,12 @@ public class ToyBoxBlock extends BaseEntityBlock {
         return SHAPES.get(state.getValue(FACING));
     }
 
+    /** The outline is larger than the model: the blocks around it keep all their faces, also with renderers that hide faces by shape. */
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;

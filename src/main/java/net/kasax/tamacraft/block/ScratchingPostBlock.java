@@ -20,4 +20,10 @@ public class ScratchingPostBlock extends Block {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
+
+    /** The outline is larger than the model: the blocks around it keep all their faces, also with renderers that hide faces by shape. */
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
 }
