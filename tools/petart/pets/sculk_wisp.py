@@ -24,7 +24,9 @@ def mats():
 def rig():
     body = Bone('body', (0, 14, 0))
     body.add(box(*BODY, 'sculk', 'torso'))
-    body.add(box(-2.5, -8, -2.5, 5, 1, 5, 'sculk', 'torso_top'))
+    # The wisp pokes through the roof of the Pet House. Exactly as wide as the ridge, its top would lie in the ridge's sides,
+    # and the backpack in the side of a roof step: both are a little smaller than the round numbers.
+    body.add(box(-2.5, -8, -2.5, 5, 1, 5, 'sculk', 'torso_top', inflate=(-0.15, 0, -0.15)))
     body.add(box(-2.5, 0, -2.5, 5, 2, 5, 'deep', 'skirt'))
 
     # the wisp's face is part of the body blob; 'head' only carries the eyes plane offsets for look-at
@@ -46,7 +48,7 @@ def rig():
     tail3 = Bone('tail3', (0, 2, 0), (25, 0, 0)).add(box(-0.5, 0, -0.5, 1, 2, 1, 'deep', 'tail3'))
     tail2.add(tail3)
     tail.add(tail2)
-    body.add(tail, backpack_back((0, -3.5, 3.5), BODY, (-4,), strap=(0.2, 0.2, 0.3)))
+    body.add(tail, backpack_back((0, -3.5, 3.4), BODY, (-4,), strap=(0.2, 0.2, 0.3), chest=(0, 0, -0.1)))
     return [body]
 
 

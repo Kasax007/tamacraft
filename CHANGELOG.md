@@ -10,8 +10,8 @@ No more flickering surfaces (z-fighting).
   the game could not decide which one to show. You could see it on the Running Wheel and the Dragon Nest, on
   backpacks, the wings and tail fins of the dragons, the Ember Pup's flame, the Sculk Wisp's face, the Hex Toad's hat
   and the Mimic's teeth, and on their plushies and portraits
-- Running Wheels that stand side by side no longer flicker where they reach into each other, and neither does the egg
-  behind the glass of the Pet Incubator
+- Things that reach into each other no longer flicker there: Running Wheels and plushies that stand side by side, the
+  Sculk Wisp in the Pet House, a block on top of an open Toy Box, and the egg behind the glass of the Pet Incubator
 - Beds, nests, bowls and wheels sit cleanly in item frames and on shelves
 - The Hex Toad's heart eyes no longer have holes
 - Apart from that everything looks the same, and your worlds and pets load as they are

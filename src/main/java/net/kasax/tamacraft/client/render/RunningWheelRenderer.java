@@ -23,7 +23,6 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -67,7 +66,7 @@ public class RunningWheelRenderer implements BlockEntityRenderer<RunningWheelBlo
                     PartPose.offsetAndRotation(0, 0, -5.5F, 0, 0, a));
         }
         // a little longer than the spokes are deep, so it covers the spot where they all cross
-        root.addOrReplaceChild("hub", CubeListBuilder.create().texOffs(40, 0).addBox(-1.5F, -1.5F, -7, 3, 3, 2, new CubeDeformation(0, 0, 0.3F)),
+        root.addOrReplaceChild("hub", CubeListBuilder.create().texOffs(40, 0).addBox(-1.5F, -1.5F, -7, 3, 3, 2, new CubeDeformation(0, 0, 0.55F)),
                 PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 32);
     }
@@ -96,11 +95,8 @@ public class RunningWheelRenderer implements BlockEntityRenderer<RunningWheelBlo
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
-        // A wheel is wider than its block, so wheels side by side reach into each other. Their spokes and slats would lie in the
-        // same planes and flicker, so every second wheel stands a quarter pixel further in all three directions.
-        BlockPos pos = state.blockPos;
-        float shift = ((pos.getX() + pos.getY() + pos.getZ() & 1) != 0 ? 0.125F : -0.125F) / 16F;
-        poseStack.translate(0.5F + shift, HUB_Y / 16F + shift, 0.5F + shift);
+        OffGrid.wheel(poseStack, state.blockPos);
+        poseStack.translate(0.5F, HUB_Y / 16F, 0.5F);
         poseStack.rotateDegrees(Axis.YP, -state.facing.toYRot());   // local +Z = the open front
         poseStack.rotate(Axis.ZP, state.angle);
         collector.submitModelPart(this.wheel, poseStack, RenderTypes.entityCutout(TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, null);

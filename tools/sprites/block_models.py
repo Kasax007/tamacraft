@@ -183,9 +183,9 @@ def dragon_nest():
     m.box((5, 4, 10), (8, 5, 11), all="shell")
     m.box((9, 3, 5), (11, 4, 7), all="shell")
     m.box((10, 4, 5), (11, 5, 6), all="shell")
-    m.box((9, 3, 9), (12, 4, 10), all="coin")                      # coin: a plus shaped 3x3 disc
-    m.box((10, 3, 8), (11, 4, 9), all="coin")
-    m.box((10, 3, 10), (11, 4, 11), all="coin")
+    m.box((9, 3, 9), (11.9, 4, 10), all="coin", skip=("down",))    # coin: a plus shaped 3x3 disc; the side of a sleeping pet is at 12
+    m.box((10, 3, 8), (11, 4, 9), all="coin", skip=("south",))
+    m.box((10, 3, 10), (11, 4, 11), all="coin", skip=("north",))
 
 
 # ======================================================================================
@@ -562,8 +562,10 @@ def toy_box(open_):
     # lid: lower slab + inset upper slab (stepped dome); the open lid turns about the back hinge
     rot = {"angle": 45, "axis": "x", "origin": [8, 7, 14]} if open_ else None
     lid = dict(north="front", south="back", west="side", east="side", up="top", down="inner")
-    m.box((1, 7, 2), (15, 9, 14), rotation=rot, **lid)
-    m.box((2, 9, 4), (14, 11, 12), rotation=rot, **lid)
+    # the open lid reaches into the block above, and most furniture is just as wide, so it is a hair narrower
+    s = 0.15 if open_ else 0
+    m.box((1 + s, 7, 2), (15 - s, 9, 14), rotation=rot, **lid)
+    m.box((2 + s, 9, 4), (14 - s, 11, 12), rotation=rot, **lid)
     # inventory icon: the usual corner view is fine (closed model only is used for the item)
 
 

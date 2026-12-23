@@ -16,8 +16,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.DoubleFunction;
+import java.util.stream.IntStream;
 import net.kasax.tamacraft.client.model.PetModel;
 import net.kasax.tamacraft.pet.PetSpecies;
 import net.kasax.tamacraft.pet.TamaPet;
@@ -51,13 +53,19 @@ class ZFightTest {
     private static final float SMALL = Overlaps.NEAR / 4;
     /** A squeezed plush is flatter than usual, for a moment. */
     private static final float SQUEEZED = 0.8F * Overlaps.NEAR;
+    /** Things that only meet by chance, at any height and angle: enough to keep still from as far away as one can make out the spot. */
+    private static final float TOUCHING = 0.2F * Overlaps.NEAR;
 
     /** Spots that may stay, as "place: face | face" (regular expression), each with its reason. */
     private static final Map<String, String> ALLOWED = Map.of(
-            "sculk_wisp in pet_house.*: block#2[34] .* up \\| .* top", "The wisp is taller than the house and floats up and down through its roof. "
+            "sculk_wisp in pet_house.*: block#2\\d .* (up|down) \\| .* (top|bottom)", "The wisp is taller than the house and floats up and down through its roof. "
                     + "The faces pass each other within a moment, they never stay level.");
 
     private static final Direction[] FACINGS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+    /** Running wheels and plushies stand a little differently in each of these, and then all over again (see OffGrid). */
+    private static final List<BlockPos> PLACES = List.of(new BlockPos(0, 0, 0), new BlockPos(1, 0, 0), new BlockPos(0, 0, 1), new BlockPos(1, 0, 1));
+    /** Every block of the mod in every state. */
+    private static final Map<String, List<Face>> FURNITURE = new TreeMap<>();
     /** The faces a pet makes: painted on, one texture each. */
     private static final List<String> EXPRESSIONS = List.of("normal", "happy", "sad", "angry", "love", "blink", "sleep");
 
@@ -68,6 +76,7 @@ class ZFightTest {
         Bootstrap.bootStrap();
         System.setOut(out);
         System.setErr(err);
+        Scenes.files("blockstates").forEach(block -> FURNITURE.putAll(Scenes.states(block)));
     }
 
     // ------------------------------------------------------------------ models
@@ -136,49 +145,121 @@ class ZFightTest {
         assertEquals(List.of(), wrong, "Faces that can meet those of a neighbour");
     }
 
+    /** The one thing that does: the lid of an open toy box reaches into the block on top of it. */
+    @Test
+    void furnitureOnAnOpenToyBox() {
+        Findings found = new Findings();
+        Scenes.states("toy_box").forEach((name, box) -> {
+            if (name.contains("open=true")) {
+                assertTrue(end(box, 1, 1) > 16.5F, "The lid stands up");
+                FURNITURE.forEach((state, faces) -> {
+                    List<Face> above = Scenes.moved(faces, p -> p.translate(0, 1, 0));
+                    found.addAll(state + " on " + name, Overlaps.find(box, above, Scenes.together(box, above), Overlaps.NEAR));
+                });
+            }
+        });
+        found.none();
+    }
+
     // ------------------------------------------------------------------ blocks and what their renderers add
 
     @Test
     void runningWheel() {
         Findings found = new Findings();
         for (Direction facing : FACINGS) {
-            for (int place = 0; place < 2; place++) {
+            for (BlockPos pos : PLACES) {
                 for (int i = 0; i < 24; i++) {
-                    found.addAll("wheel facing " + facing, Overlaps.find(wheel(facing, place, i * 0.2618F)));
+                    found.addAll("wheel facing " + facing, Overlaps.find(wheel(facing, pos, i * 0.2618F)));
                 }
             }
         }
         found.none();
     }
 
-    /** A wheel is wider than a block, so wheels side by side reach into each other. Standing still or turning alike. */
-    @Test
-    void runningWheelsSideBySide() {
+    /** A wheel is wider than a block, so wheels next to each other reach into each other. Standing still or turning alike. */
+    @ParameterizedTest
+    @EnumSource(value = Direction.class, names = {"NORTH", "EAST", "SOUTH", "WEST"})
+    @Execution(ExecutionMode.CONCURRENT)
+    void runningWheelsSideBySide(Direction facing) {
         Findings found = new Findings();
-        for (Direction facing : new Direction[]{Direction.NORTH, Direction.EAST}) {
+        for (float angle : new float[]{0, 0.13F, 0.1745F, 0.29F}) {
             for (Direction other : FACINGS) {
-                for (Direction to : Direction.values()) {
-                    for (float angle : new float[]{0, 0.13F, 0.29F}) {
-                        List<Face> next = Scenes.moved(wheel(other, 1, angle), p -> p.translate(to.getStepX(), to.getStepY(), to.getStepZ()));
-                        List<Face> here = wheel(facing, 0, angle);
-                        found.addAll("wheel facing " + facing + ", one facing " + other + " " + to + " of it",
-                                Overlaps.find(here, Scenes.together(here, next), Overlaps.NEAR));
+                eachNeighbour((pos, next) -> {
+                    List<Face> here = wheel(facing, pos, angle), there = beside(pos, next, wheel(other, next, angle));
+                    found.addAll("wheel facing " + facing + " at " + pos.toShortString() + ", one facing " + other + " at " + next.toShortString(),
+                            pos.distManhattan(next) > 1 ? touching(here, there) : Overlaps.find(here, there, Scenes.together(here, there), Overlaps.NEAR));
+                });
+            }
+        }
+        found.none();
+    }
+
+    @Test
+    void runningWheelBesideFurniture() {
+        Findings found = new Findings();
+        for (Direction facing : FACINGS) {
+            for (BlockPos pos : PLACES) {
+                besideFurniture(found, "wheel facing " + facing, pos, List.of(wheel(facing, pos, 0)));
+            }
+        }
+        found.none();
+    }
+
+    /** With everything that can stand on any side of it, on top of it, below it and corner to corner with it. */
+    private static void besideFurniture(Findings found, String what, BlockPos pos, List<List<Face>> turns) {
+        for (BlockPos at : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            BlockPos next = at.immutable();
+            if (next.equals(pos) || next.getY() != pos.getY() && next.distManhattan(pos) > 1) {
+                continue;
+            }
+            Map<String, List<Face>> all = new TreeMap<>(FURNITURE);
+            for (Direction facing : FACINGS) {
+                all.put("running_wheel[facing=" + facing.getSerializedName() + "]", wheel(facing, next, 0));
+            }
+            all.forEach((name, faces) -> {
+                List<Face> there = beside(pos, next, faces);
+                for (int i = 0; i < turns.size(); i++) {
+                    if (reaches(turns.get(i), there)) {
+                        found.addAll(what + (turns.size() > 1 ? " turned by " + i + "/16" : "") + " at " + pos.toShortString() + ", " + name + " at " + next.toShortString(),
+                                touching(turns.get(i), there));
                     }
                 }
-            }
+            });
         }
-        found.none();
     }
 
-    /** The stand and the wheel; {@code place} 0 and 1 are neighbouring blocks. */
-    private static List<Face> wheel(Direction facing, int place, float angle) {
+    /** The stand and the wheel, which stands a little differently from place to place. */
+    private static List<Face> wheel(Direction facing, BlockPos pos, float angle) {
         RunningWheelRenderer renderer = new RunningWheelRenderer(Scenes.CONTEXT);
         RunningWheelRenderer.State state = renderer.createRenderState();
-        state.blockPos = new BlockPos(place, 0, 0);
+        state.blockPos = pos;
         state.facing = facing;
         state.angle = angle;
         return Scenes.together(Scenes.states("running_wheel").get("running_wheel[facing=" + facing.getSerializedName() + "]"),
                 Scenes.drawn("wheel ", (p, queue) -> renderer.submit(state, p, queue, null)));
+    }
+
+    /** Every place with every kind of neighbour: beside it, on top of it and corner to corner with it. */
+    private static void eachNeighbour(BiConsumer<BlockPos, BlockPos> each) {
+        for (BlockPos pos : PLACES) {
+            for (BlockPos to : List.of(new BlockPos(1, 0, 0), new BlockPos(0, 1, 0), new BlockPos(0, 0, 1), new BlockPos(1, 0, 1), new BlockPos(1, 0, -1))) {
+                each.accept(pos, pos.offset(to));
+            }
+        }
+    }
+
+    /**
+     * Two things that stand next to each other. The smaller a spot, the nearer one has to be to see it at all, and the nearer it
+     * is, the smaller are the distances that the depth buffer can tell apart.
+     */
+    private static List<Overlaps.Spot> touching(List<Face> a, List<Face> b) {
+        return Overlaps.find(a, b, Scenes.together(a, b), TOUCHING).stream().filter(spot -> spot.gap() < TOUCHING * Math.min(1, spot.area())).toList();
+    }
+
+    /** What stands at {@code next}, seen from {@code pos}. */
+    private static List<Face> beside(BlockPos pos, BlockPos next, List<Face> faces) {
+        BlockPos to = next.subtract(pos);
+        return Scenes.moved(faces, p -> p.translate(to.getX(), to.getY(), to.getZ()));
     }
 
     @Test
@@ -202,17 +283,83 @@ class ZFightTest {
     @EnumSource(PetSpecies.class)
     void plush(PetSpecies s) {
         Findings found = new Findings();
-        PlushRenderer renderer = new PlushRenderer(Scenes.CONTEXT);
-        for (float squish : new float[]{0, 0.25F, 0.5F, 0.75F, 1}) {
-            PlushRenderer.State state = renderer.createRenderState();
-            state.species = s;
-            state.squish = squish;
-            state.yaw = 180;
-            List<Face> faces = Scenes.drawn("", (p, queue) -> renderer.submit(state, p, queue, null));
-            faces.add(Scenes.floor());
-            found.addAll(s.id() + " plush, squeezed by " + squish, Overlaps.find(faces, faces, squish > 0 ? SQUEEZED : Overlaps.NEAR));
+        for (BlockPos pos : PLACES) {
+            for (float squish : new float[]{0, 0.25F, 0.5F, 0.75F, 1}) {
+                List<Face> faces = Scenes.together(plush(s, pos, 180, squish), List.of(Scenes.floor()));
+                found.addAll(s.id() + " plush, squeezed by " + squish, Overlaps.find(faces, faces, squish > 0 ? SQUEEZED : Overlaps.NEAR));
+            }
         }
         found.none();
+    }
+
+    /** Heads, tails and feet reach out of the block. Two of a kind or of different kinds, turned any way. */
+    @ParameterizedTest
+    @EnumSource(PetSpecies.class)
+    @Execution(ExecutionMode.CONCURRENT)
+    void plushiesSideBySide(PetSpecies s) {
+        Findings found = new Findings();
+        int[] touching = {0};
+        for (PetSpecies other : PetSpecies.values()) {
+            eachNeighbour((pos, next) -> {
+                List<List<Face>> here = everyTurn(s, pos), there = everyTurn(other, next).stream().map(faces -> beside(pos, next, faces)).toList();
+                for (int a = 0; a < 16; a++) {
+                    for (int b = 0; b < 16; b++) {
+                        if (reaches(here.get(a), there.get(b))) {
+                            touching[0]++;
+                            found.addAll(s.id() + " plush turned by " + a + "/16 at " + pos.toShortString() + ", " + other.id() + " turned by " + b + "/16 at " + next.toShortString(),
+                                    touching(here.get(a), there.get(b)));
+                        }
+                    }
+                }
+            });
+        }
+        assertTrue(touching[0] > 0, "None of them touch");
+        found.none();
+    }
+
+    @ParameterizedTest
+    @EnumSource(PetSpecies.class)
+    @Execution(ExecutionMode.CONCURRENT)
+    void plushBesideFurniture(PetSpecies s) {
+        Findings found = new Findings();
+        for (BlockPos pos : PLACES) {
+            besideFurniture(found, s.id() + " plush", pos, everyTurn(s, pos));
+        }
+        found.none();
+    }
+
+    private static List<List<Face>> everyTurn(PetSpecies s, BlockPos pos) {
+        return IntStream.range(0, 16).mapToObj(i -> plush(s, pos, i * 22.5F, 0)).toList();
+    }
+
+    private static List<Face> plush(PetSpecies s, BlockPos pos, float yaw, float squish) {
+        PlushRenderer renderer = new PlushRenderer(Scenes.CONTEXT);
+        PlushRenderer.State state = renderer.createRenderState();
+        state.blockPos = pos;
+        state.species = s;
+        state.yaw = yaw;
+        state.squish = squish;
+        return Scenes.drawn("", (p, queue) -> renderer.submit(state, p, queue, null));
+    }
+
+    /** Do the boxes around two things meet? */
+    private static boolean reaches(List<Face> a, List<Face> b) {
+        for (int axis = 0; axis < 3; axis++) {
+            if (end(a, axis, 1) < -end(b, axis, -1) || end(b, axis, 1) < -end(a, axis, -1)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static float end(List<Face> faces, int axis, int to) {
+        float out = -Float.MAX_VALUE;
+        for (Face f : faces) {
+            for (Vector3f corner : f.v) {
+                out = Math.max(out, to * corner.get(axis));
+            }
+        }
+        return out;
     }
 
     @ParameterizedTest
@@ -359,7 +506,7 @@ class ZFightTest {
         assertTrue(holes.isEmpty(), () -> "One can look through these faces from behind, nothing is drawn there:\n  " + String.join("\n  ", holes));
     }
 
-    /** Pets sit inside of these blocks, between cushions and in the water, turned any way they like. */
+    /** Pets sit inside of these blocks, between cushions and in the water, turned any way they like: also exactly straight. */
     @ParameterizedTest
     @EnumSource(PetSpecies.class)
     @Execution(ExecutionMode.CONCURRENT)
@@ -376,16 +523,19 @@ class ZFightTest {
 
     /** {@code height}: how many pixels above the bottom of the block the pet sits. */
     private static void inside(Findings found, PetSpecies s, String state, float height, Consumer<PetRenderState> pose) {
-        List<Face> block = Scenes.moved(Scenes.states(state.substring(0, state.indexOf('['))).get(state), p -> {
-            p.rotateDegrees(Axis.YP, 33);
-            p.translate(-0.5F, -height / 16, -0.5F);
-        });
-        block.add(Scenes.floor().moved(0, -height, 0));
-        for (int i = 0; i < 24; i++) {
-            PetRenderState p = PetPoses.standing(s, i % 2 == 0 ? TamaPet.F_BACKPACK : 0);
-            p.ageInTicks = i * 17.3F;
-            pose.accept(p);
-            lasting(found, s.id() + " in " + state, s, p, ticks -> block);
+        List<Face> faces = Scenes.states(state.substring(0, state.indexOf('['))).get(state);
+        for (int turn : new int[]{33, 0, 90, 180, 270}) {
+            List<Face> block = Scenes.moved(faces, p -> {
+                p.rotateDegrees(Axis.YP, turn);
+                p.translate(-0.5F, -height / 16, -0.5F);
+            });
+            block.add(Scenes.floor().moved(0, -height, 0));
+            for (int i = 0; i < 24; i++) {
+                PetRenderState p = PetPoses.standing(s, i % 2 == 0 ? TamaPet.F_BACKPACK : 0);
+                p.ageInTicks = i * 17.3F;
+                pose.accept(p);
+                lasting(found, s.id() + " in " + state + " turned by " + turn, s, p, ticks -> block, turn == 33 ? Overlaps.NEAR : TOUCHING);
+            }
         }
     }
 
@@ -398,8 +548,8 @@ class ZFightTest {
         for (int i = 0; i < 48; i++) {
             PetRenderState pose = PetPoses.standing(s, TamaPet.F_RUNNING | (i % 2 == 0 ? TamaPet.F_BACKPACK : 0));
             pose.ageInTicks = i * 7.3F;
-            int place = i / 2 % 2;
-            lasting(found, s.id() + " in the running wheel", s, pose, ticks -> Scenes.moved(wheel(Direction.NORTH, place, (float) (pose.ageInTicks + ticks) * 0.32F), p -> {
+            BlockPos pos = PLACES.get(i / 2 % 4);
+            lasting(found, s.id() + " in the running wheel", s, pose, ticks -> Scenes.moved(wheel(Direction.NORTH, pos, (float) (pose.ageInTicks + ticks) * 0.32F), p -> {
                 p.rotateDegrees(Axis.YP, 90);
                 p.translate(-0.5F, -0.13F, -0.5F);
             }));
@@ -428,22 +578,26 @@ class ZFightTest {
         found.none();
     }
 
-    /** {@code around}: what is around the pet that many ticks later. */
     private static void lasting(Findings found, String where, PetSpecies s, PetRenderState pose, DoubleFunction<List<Face>> around) {
-        List<Overlaps.Spot> spots = visible(s, pose, around.apply(0));
+        lasting(found, where, s, pose, around, Overlaps.NEAR);
+    }
+
+    /** {@code around}: what is around the pet that many ticks later. */
+    private static void lasting(Findings found, String where, PetSpecies s, PetRenderState pose, DoubleFunction<List<Face>> around, float gap) {
+        List<Overlaps.Spot> spots = visible(s, pose, around.apply(0), gap);
         if (spots.isEmpty()) {
             return;
         }
         Set<String> near = new HashSet<>();
         for (float ticks : new float[]{-1, 1}) {
-            visible(s, PetPoses.later(pose, ticks), around.apply(ticks)).forEach(spot -> near.add(spot.pair()));
+            visible(s, PetPoses.later(pose, ticks), around.apply(ticks), gap).forEach(spot -> near.add(spot.pair()));
         }
         found.addAll(where, spots.stream().filter(spot -> near.contains(spot.pair())).toList());
     }
 
-    private static List<Overlaps.Spot> visible(PetSpecies s, PetRenderState pose, List<Face> around) {
+    private static List<Overlaps.Spot> visible(PetSpecies s, PetRenderState pose, List<Face> around, float gap) {
         List<Face> pet = PetPoses.faces(s, pose);
-        return Overlaps.find(pet, Scenes.together(pet, around), Overlaps.NEAR).stream().filter(spot -> spot.flicker() >= Overlaps.MIN_AREA).toList();
+        return Overlaps.find(pet, Scenes.together(pet, around), gap).stream().filter(spot -> spot.flicker() >= Overlaps.MIN_AREA).toList();
     }
 
     // ------------------------------------------------------------------ the calculation itself

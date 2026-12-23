@@ -58,6 +58,7 @@ public class PlushRenderer implements BlockEntityRenderer<PlushBlockEntity, Plus
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
+        OffGrid.plush(poseStack, state.blockPos);
         poseStack.translate(0.5F, 0, 0.5F);
         poseStack.rotateDegrees(Axis.YP, 180 - state.yaw);
         float s = PetStatues.scaleFor(state.species, HEIGHT);

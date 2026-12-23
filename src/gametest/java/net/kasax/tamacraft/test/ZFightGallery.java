@@ -13,6 +13,7 @@ import net.kasax.tamacraft.block.PetPortraitBlock;
 import net.kasax.tamacraft.block.PetPortraitBlockEntity;
 import net.kasax.tamacraft.block.PlushBlock;
 import net.kasax.tamacraft.block.RunningWheelBlock;
+import net.kasax.tamacraft.block.ToyBoxBlock;
 import net.kasax.tamacraft.item.TamaEggItem;
 import net.kasax.tamacraft.pet.PetSpecies;
 import net.kasax.tamacraft.pet.TamaPet;
@@ -72,6 +73,7 @@ public class ZFightGallery implements FabricClientGameTest {
             petsFar();
             blocks();
             furniture();
+            together();
             items();
         }
     }
@@ -283,7 +285,7 @@ public class ZFightGallery implements FabricClientGameTest {
         }
     }
 
-    private static void use(ServerLevel level, ServerPlayer owner, Block furniture, BlockPos pos, PetSpecies species, float yaw) {
+    private static TamaPet use(ServerLevel level, ServerPlayer owner, Block furniture, BlockPos pos, PetSpecies species, float yaw) {
         BlockState state = furniture.defaultBlockState();
         if (furniture == ModBlocks.PET_BATH) {
             state = state.setValue(PetBathBlock.FILLED, true);
@@ -304,6 +306,58 @@ public class ZFightGallery implements FabricClientGameTest {
         } else {
             pet.setSleeping(true);
         }
+        return pet;
+    }
+
+    /**
+     * What only meets by chance: pets that lie or sit exactly straight in their nest and house, plushies that touch each other,
+     * blocks on an open toy box and wheels in a square.
+     */
+    private void together() {
+        clear();
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            ServerPlayer p = player(s);
+            for (int i = 0; i < 40; i++) {
+                level.setBlockAndUpdate(new BlockPos(i % 10 - 5, Y + i / 10 - 1, i / 10 * 2 + 1), Blocks.SMOOTH_QUARTZ.defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(i % 10 - 5, Y + 2, 8), Blocks.SMOOTH_QUARTZ.defaultBlockState());
+            }
+            for (int i = 0; i < 8; i++) {
+                use(level, p, ModBlocks.DRAGON_NEST, new BlockPos(i - 4, Y, 1), i < 4 ? PetSpecies.MIMIC : PetSpecies.HEX_TOAD, i % 4 * 90);
+            }
+            for (int i = 0; i < 4; i++) {
+                // seen from the side where the backpack touches the roof
+                use(level, p, ModBlocks.PET_HOUSE, new BlockPos(new int[]{-5, -3, 2, 4}[i], Y + 1, 3), PetSpecies.SCULK_WISP, i < 2 ? 90 : 270).equipBackpack();
+            }
+            PetSpecies[] plushies = {PetSpecies.HEX_TOAD, PetSpecies.HEX_TOAD, PetSpecies.TIDE_DRAGON, PetSpecies.DESERT_DRAGON,
+                    PetSpecies.EMBER_PUP, PetSpecies.HEX_TOAD, PetSpecies.VOID_KITTEN, PetSpecies.VOID_KITTEN};
+            int[] turns = {10, 4, 12, 4, 12, 4, 12, 4};
+            for (int i = 0; i < 8; i++) {
+                level.setBlockAndUpdate(new BlockPos(i + i / 2 - 5, Y + 2, 5), ModBlocks.PLUSHES.get(plushies[i]).defaultBlockState().setValue(PlushBlock.ROTATION, turns[i]));
+            }
+            Block[] onTop = {ModBlocks.PET_BASKET, ModBlocks.TREAT_DISPENSER, ModBlocks.PET_BATH};
+            for (int i = 0; i < 3; i++) {
+                BlockPos box = new BlockPos(i * 2 - 5, Y + 3, 7);
+                level.setBlockAndUpdate(box, ModBlocks.TOY_BOX.defaultBlockState().setValue(ToyBoxBlock.OPEN, true));
+                level.setBlockAndUpdate(box.above(), onTop[i].defaultBlockState());
+            }
+            Direction[] facing = {Direction.NORTH, Direction.EAST, Direction.WEST, Direction.NORTH};
+            for (int i = 0; i < 4; i++) {
+                level.setBlockAndUpdate(new BlockPos(i % 2 + 1, Y + 3, i / 2 + 7), ModBlocks.RUNNING_WHEEL.defaultBlockState().setValue(RunningWheelBlock.FACING, facing[i]));
+            }
+        });
+        ctx.waitTicks(30);
+        freeze(true);
+        fov(40);
+        series("z9_together_left", 3, -2.0, 3.4, -4, 5.5, 1.2);
+        series("z9_together_right", 3, 2.5, 3.4, -4, 5.5, 1.2);
+        fov(25);
+        series("z9_together_plushies", 3, 0, 4.6, 0, 5.5, 2.9);
+        series("z9_together_top", 3, 0, 5.8, 0, 7.5, 3.9);
+        fov(30);
+        series("z9_together_far10", 3, 0, 5, -9.5, 13, 2);
+        series("z9_together_far20", 3, 0, 6, -19.5, 23, 2);
+        freeze(false);
     }
 
     private static List<ItemStack> everyItem() {

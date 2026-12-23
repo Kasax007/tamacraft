@@ -555,7 +555,7 @@ public final class PetModels {
                 .texOffs(0, 0)
                 .addBox(-3.5F, -7F, -3.5F, 7F, 7F, 7F)
                 .texOffs(20, 15)
-                .addBox(-2.5F, -8F, -2.5F, 5F, 1F, 5F)
+                .addBox(-2.5F, -8F, -2.5F, 5F, 1F, 5F, new CubeDeformation(-0.15F, 0F, -0.15F))
                 .texOffs(28, 8)
                 .addBox(-2.5F, 0F, -2.5F, 5F, 2F, 5F),
                 PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, 0F));
@@ -603,12 +603,12 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 2F, 0F, 0.4363F, 0F, 0F));
         PartDefinition p_backpack = p_body.addOrReplaceChild("backpack", CubeListBuilder.create()
                 .texOffs(0, 14)
-                .addBox(-3F, -0.5F, 0F, 6F, 3F, 4F)
+                .addBox(-3F, -0.5F, 0F, 6F, 3F, 4F, new CubeDeformation(0F, 0F, -0.1F))
                 .texOffs(40, 15)
                 .addBox(-3F, -2.5F, 0F, 6F, 2F, 4F, new CubeDeformation(0.25F))
                 .texOffs(28, 0)
-                .addBox(-3.5F, -0.5F, -7F, 7F, 1F, 7F, new CubeDeformation(0.2F, 0.2F, 0.3F)),
-                PartPose.offsetAndRotation(0F, -3.5F, 3.5F, 0F, 0F, 0F));
+                .addBox(-3.5F, -0.5F, -6.9F, 7F, 1F, 7F, new CubeDeformation(0.2F, 0.2F, 0.3F)),
+                PartPose.offsetAndRotation(0F, -3.5F, 3.4F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 

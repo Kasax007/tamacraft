@@ -145,11 +145,11 @@ def leaf_plane(c, tip, light, mid, dark, vein_col=None, stem=None):
             c.px(x, y, vc)
 
 
-def backpack_back(pivot, torso, strap_ys, w=6, h=5, d=4, lid=2, strap=0.2):
+def backpack_back(pivot, torso, strap_ys, w=6, h=5, d=4, lid=2, strap=0.2, chest=0.0):
     """Backpack for upright pets: chest hangs on the back (+Z), straps ring the body horizontally.
-    pivot: body-local point on the middle of the back surface."""
+    pivot: body-local point on the middle of the back surface. strap, chest: how much bigger (or smaller) they are."""
     bp = Bone('backpack', pivot)
-    bp.add(box(-w / 2, -h / 2 + lid, 0, w, h - lid, d, 'chest', 'bp_chest'))
+    bp.add(box(-w / 2, -h / 2 + lid, 0, w, h - lid, d, 'chest', 'bp_chest', inflate=chest))
     bp.add(box(-w / 2, -h / 2, 0, w, lid, d, 'chest_lid', 'bp_lid', inflate=0.25))
     tx, ty, tz, tw, th, td = torso
     px, py, pz = pivot
