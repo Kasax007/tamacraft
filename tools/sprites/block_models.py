@@ -41,11 +41,24 @@ LOOT_BY_GEN_DATA = {"egg_lamp", "pet_portrait", "toy_box", "pet_flap", "treat_di
 TRUE_BOUNDS = {"egg_lamp", "pet_portrait", "toy_box", "pet_flap", "treat_dispenser", "pet_incubator"}  # check with element rotations applied
 
 
+# Parent of all these models. Most of their faces lie on the 1 px grid, so in an item frame (half size) some would be level
+# with the frame's leather and on a shelf (quarter size) with the shelf's wall, and flicker there. An eighth of a pixel
+# (in the world) further back or forth they are in between.
+PARENT = f"{NS}:block/furniture"
+PARENT_JSON = {
+    "parent": "minecraft:block/block",
+    "display": {
+        "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, -0.25], "scale": [0.5, 0.5, 0.5]},
+        "on_shelf": {"rotation": [0, 180, 0], "translation": [0, 0, -0.5], "scale": [1, 1, 1]},
+    },
+}
+
+
 def T(name):
     return f"{NS}:block/{name}"
 
 
-def new(name, tex, particle, parent="minecraft:block/block"):
+def new(name, tex, particle, parent=PARENT):
     m = Model(name, {k: T(v) for k, v in tex.items()}, parent=parent)
     m.textures["particle"] = T(tex[particle])
     MODELS[name] = m
@@ -166,12 +179,13 @@ def dragon_nest():
     layer(m, H, 0, 3, up="top")                                    # soft down
     # two cracked shell shards and a tiny gold coin
     m.box((5, 3, 8), (8, 4, 11), all="shell")
-    m.box((5, 4, 8), (6, 5, 11), all="shell")
+    m.box((5, 4, 8), (6, 5, 10), all="shell")
     m.box((5, 4, 10), (8, 5, 11), all="shell")
     m.box((9, 3, 5), (11, 4, 7), all="shell")
     m.box((10, 4, 5), (11, 5, 6), all="shell")
     m.box((9, 3, 9), (12, 4, 10), all="coin")                      # coin: a plus shaped 3x3 disc
-    m.box((10, 3, 8), (11, 4, 11), all="coin")
+    m.box((10, 3, 8), (11, 4, 9), all="coin")
+    m.box((10, 3, 10), (11, 4, 11), all="coin")
 
 
 # ======================================================================================
@@ -257,7 +271,7 @@ def running_wheel(name="running_wheel", rim=False):
     m.box((1, 0, 3), (3, 1, 13), all="wood")
     m.box((13, 0, 3), (15, 1, 13), all="wood")
     # A-frame behind the wheel, up to the axle
-    for y in range(1, WHEEL_HUB_Y):
+    for y in range(1, WHEEL_HUB_Y - 2):
         lx = 2 + (y - 1) * 5 // (WHEEL_HUB_Y - 1)
         m.box((lx, y, 14), (lx + 2, y + 1, 16), all="wood")
         m.box((14 - lx, y, 14), (16 - lx, y + 1, 16), all="wood")
@@ -275,11 +289,15 @@ def running_wheel(name="running_wheel", rim=False):
         for frm, to in (side_l, side_r):
             for a in (-22.5, 0, 22.5):
                 m.box(frm, to, all="wood", rotation=rot(a) if a else None)
-        spoke_v, spoke_h = ((7.5, c - 10, 12), (8.5, c + 10, 13)), ((-2, c - 0.5, 12), (18, c + 0.5, 13))
-        m.box(*spoke_v, all="wood")
-        m.box(*spoke_h, all="wood")
-        m.box(*spoke_v, all="wood", rotation=rot(45))
-        m.box(*spoke_v, all="wood", rotation=rot(-45))
+        # Eight spokes meet in the middle. Overlapping faces in one plane would flicker, so the horizontal ones start at the
+        # vertical ones, and the diagonal cross, made the same way, is a little thinner than the upright one.
+        m.box((7.5, c, 12), (8.5, c + 10, 13), all="wood", skip=("down",))
+        m.box((7.5, c - 10, 12), (8.5, c, 13), all="wood", skip=("up",))
+        m.box((-2, c - 0.5, 12), (7.5, c + 0.5, 13), all="wood", skip=("east",))
+        m.box((8.5, c - 0.5, 12), (18, c + 0.5, 13), all="wood", skip=("west",))
+        for a, gap in ((45, 0), (-45, 0.5)):
+            m.box((7.5, c + gap, 12.2), (8.5, c + 10, 12.8), all="wood", rotation=rot(a), skip=("down",))
+            m.box((7.5, c - 10, 12.2), (8.5, c - gap, 12.8), all="wood", rotation=rot(a), skip=("up",))
 
 
 # ======================================================================================

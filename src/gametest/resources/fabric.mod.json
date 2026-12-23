@@ -7,7 +7,8 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "net.kasax.tamacraft.test.PetGallery",
-      "net.kasax.tamacraft.test.BlockGallery"
+      "net.kasax.tamacraft.test.BlockGallery",
+      "net.kasax.tamacraft.test.ZFightGallery"
     ]
   },
   "depends": {

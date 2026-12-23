@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "tamacraft:block/furniture",
   "textures": {
     "straw": "tamacraft:block/dragon_nest_straw",
     "top": "tamacraft:block/dragon_nest_top",
@@ -4359,7 +4359,7 @@
       "to": [
         6,
         5,
-        11
+        10
       ],
       "faces": {
         "up": {
@@ -4367,7 +4367,7 @@
             5,
             8,
             6,
-            11
+            10
           ],
           "texture": "#shell"
         },
@@ -4380,27 +4380,18 @@
           ],
           "texture": "#shell"
         },
-        "south": {
-          "uv": [
-            5,
-            11,
-            6,
-            12
-          ],
-          "texture": "#shell"
-        },
         "west": {
           "uv": [
             8,
             11,
-            11,
+            10,
             12
           ],
           "texture": "#shell"
         },
         "east": {
           "uv": [
-            5,
+            6,
             11,
             8,
             12
@@ -4654,7 +4645,7 @@
       "to": [
         11,
         4,
-        11
+        9
       ],
       "faces": {
         "up": {
@@ -4662,7 +4653,7 @@
             10,
             8,
             11,
-            11
+            9
           ],
           "texture": "#coin"
         },
@@ -4672,6 +4663,47 @@
             12,
             6,
             13
+          ],
+          "texture": "#coin"
+        },
+        "west": {
+          "uv": [
+            8,
+            12,
+            9,
+            13
+          ],
+          "texture": "#coin"
+        },
+        "east": {
+          "uv": [
+            7,
+            12,
+            8,
+            13
+          ],
+          "texture": "#coin"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        3,
+        10
+      ],
+      "to": [
+        11,
+        4,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10,
+            10,
+            11,
+            11
           ],
           "texture": "#coin"
         },
@@ -4686,7 +4718,7 @@
         },
         "west": {
           "uv": [
-            8,
+            10,
             12,
             11,
             13
@@ -4697,7 +4729,7 @@
           "uv": [
             5,
             12,
-            8,
+            6,
             13
           ],
           "texture": "#coin"

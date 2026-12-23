@@ -73,6 +73,7 @@ def build_blocks():
         save_png(im, png)
         if name in block_tex.ANIM:
             write_mcmeta(png, **block_tex.ANIM[name])
+    write_json(ASSETS / "models/block/furniture.json", block_models.PARENT_JSON)
     models = block_models.build_models()
     for name, m in models.items():
         m.save(ASSETS / "models/block" / f"{name}.json")

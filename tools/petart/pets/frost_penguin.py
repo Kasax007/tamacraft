@@ -27,20 +27,20 @@ def mats():
 def rig():
     body = Bone('body', (0, 22, 0))
     body.add(box(*BODY, 'navy', 'torso'))
-    body.add(box(-3, -1, -3, 6, 1, 6, 'navy', 'torso_bottom', inflate=0.01))
-    body.add(box(-4, -7, -3.5, 8, 2, 7, 'scarf', 'scarf', inflate=0.3))
+    body.add(box(-3, -1.2, -3, 6, 1, 6, 'navy', 'torso_bottom'))
+    body.add(box(-4, -7, -3.5, 8, 2, 7, 'scarf', 'scarf', inflate=(0.4, 0.3, 0.3)))
 
     head = Bone('head', (0, -7, 0))
-    head.add(box(-4, -6, -3.5, 8, 6, 7, 'navy', 'head'))
+    head.add(box(-4, -6, -3.5, 8, 6, 7, 'navy', 'head', inflate=(0.15, 0, 0)))
     head.add(box(-3, -7, -2.5, 6, 1, 5, 'navy', 'head_top'))
     head.add(box(-1, -2, -5.5, 2, 1, 2, 'beak', 'beak'))
 
     scarf_tail = Bone('scarf_tail', (2.5, -6, -3.6), (8, 0, -6)).add(box(-1, 0, -1, 2, 5, 1, 'scarf', 'scarf_tail'))
-    arm_l = Bone('arm_l', (4, -6, 0), (0, 0, -12)).add(box(0, 0, -1.5, 1, 5, 3, 'navy', 'flipper'))
-    arm_r = Bone('arm_r', (-4, -6, 0), (0, 0, 12)).add(box(-1, 0, -1.5, 1, 5, 3, 'navy', 'flipper'))
+    arm_l = Bone('arm_l', (4.15, -6, 0), (0, 0, -12)).add(box(0, 0, -1.5, 1, 5, 3, 'navy', 'flipper'))
+    arm_r = Bone('arm_r', (-4.15, -6, 0), (0, 0, 12)).add(box(-1, 0, -1.5, 1, 5, 3, 'navy', 'flipper'))
     tail = Bone('tail', (0, -1, 3.5), (-25, 0, 0)).add(box(-1.5, -1, 0, 3, 1, 2, 'navy', 'tailfeather'))
 
-    body.add(head, scarf_tail, arm_l, arm_r, tail, backpack_back((0, -3.5, 3.5), BODY, (-4,)))
+    body.add(head, scarf_tail, arm_l, arm_r, tail, backpack_back((0, -3.5, 3.5), BODY, (-4,), strap=(0.35, 0.2, 0.2)))
 
     legs = []
     for name, x in (('leg_l', 2), ('leg_r', -2)):

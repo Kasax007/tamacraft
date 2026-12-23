@@ -24,7 +24,7 @@ def mats():
 
 def rig():
     body = Bone('body', (0, 17, 0))
-    body.add(box(*TORSO, 'fur', 'torso'))
+    body.add(box(*TORSO, 'fur', 'torso', inflate=(-0.15, 0, 0)))
     body.add(box(-1.5, -3, -3.5, 3, 1, 7, 'fur', 'torso_top'))
 
     head = Bone('head', (0, -1, -4.5))
@@ -36,15 +36,15 @@ def rig():
     head.add(ear_l, ear_r)
 
     tail = Bone('tail', (0, -1.5, 4.5), (-55, 0, 0)).add(box(-1, -1, 0, 2, 2, 5, 'fur', 'tail'))
-    tail2 = Bone('tail2', (0, 0, 5), (40, 0, 0)).add(box(-1, -1, 0, 2, 2, 4, 'fur', 'tail2'))
+    tail2 = Bone('tail2', (0, 0, 5), (40, 0, 0)).add(box(-1, -1, 0, 2, 2, 4, 'fur', 'tail2', inflate=(-0.15, 0, 0)))
     orb = Bone('tail3', (0, 0, 4)).add(box(-1.5, -1.5, 0, 3, 3, 3, 'pearl', 'orb'))
     tail2.add(orb)
     tail.add(tail2)
 
-    body.add(head, tail, backpack((0, -2, 1), TORSO, (-1, 2.5), w=5, h=4, d=4))
+    body.add(head, tail, backpack((0, -2, 1), TORSO, (-1, 2.7), w=5, h=4, d=4, strap=(0.35, 0.2, 0.2)))
 
     legs = []
-    for name, x, z in (('leg_fr', -1.5, -3), ('leg_fl', 1.5, -3), ('leg_br', -1.5, 3.5), ('leg_bl', 1.5, 3.5)):
+    for name, x, z in (('leg_fr', -1.5, -3), ('leg_fl', 1.5, -3), ('leg_br', -1.65, 3.3), ('leg_bl', 1.65, 3.3)):
         legs.append(Bone(name, (x, 20, z)).add(box(-1, 0, -1, 2, 4, 2, 'fur', 'leg')))
     return [body] + legs
 

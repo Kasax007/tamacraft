@@ -11,6 +11,7 @@ import net.kasax.tamacraft.pet.PetSpecies;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -49,13 +50,17 @@ public class IncubatorRenderer implements BlockEntityRenderer<PetIncubatorBlockE
         this.egg = ctx.bakeLayer(LAYER);
     }
 
-    /** A voxel egg, 6 px wide and 8 px tall, standing on its own origin (entity-model style: y down, so up is -y). */
+    /**
+     * A voxel egg, 6 px wide and 8 px tall, standing on its own origin (entity-model style: y down, so up is -y). Belly and
+     * upper part are a hair slimmer than the inside of the dome, else they would lie in the same planes as its glass.
+     */
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("bottom", CubeListBuilder.create().texOffs(0, 16).addBox(-2, -1, -2, 4, 1, 4), PartPose.ZERO);
-        root.addOrReplaceChild("belly", CubeListBuilder.create().texOffs(0, 0).addBox(-3, -5, -3, 6, 4, 6), PartPose.ZERO);
-        root.addOrReplaceChild("upper", CubeListBuilder.create().texOffs(0, 10).addBox(-2, -7, -2, 4, 2, 4), PartPose.ZERO);
+        CubeDeformation slim = new CubeDeformation(-0.25F, 0, -0.25F);
+        root.addOrReplaceChild("belly", CubeListBuilder.create().texOffs(0, 0).addBox(-3, -5, -3, 6, 4, 6, slim), PartPose.ZERO);
+        root.addOrReplaceChild("upper", CubeListBuilder.create().texOffs(0, 10).addBox(-2, -7, -2, 4, 2, 4, slim), PartPose.ZERO);
         root.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(16, 10).addBox(-1, -8, -1, 2, 1, 2), PartPose.ZERO);
         return LayerDefinition.create(mesh, 32, 32);
     }

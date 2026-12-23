@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "tamacraft:block/furniture",
   "textures": {
     "frame": "tamacraft:block/pet_portrait_frame",
     "wood": "tamacraft:block/pet_portrait_wood",

@@ -92,6 +92,12 @@ class Canvas:
         if self.inside(x, y):
             self.tex.glow[self.v + y, self.u + x] = (*col, a)
 
+    def from_behind(self):
+        """Turns the finished picture around, without its glow: the back of a sheet that glows on its front."""
+        at = slice(self.v, self.v + self.h), slice(self.u, self.u + self.w)
+        self.tex.rgba[at] = self.tex.rgba[at][:, ::-1].copy()
+        self.tex.glow[at] = 0
+
     def rect(self, x0, y0, x1, y1, col):
         """Inclusive rectangle."""
         for y in range(int(y0), int(y1) + 1):

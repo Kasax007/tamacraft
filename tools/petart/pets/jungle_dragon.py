@@ -29,7 +29,7 @@ def mats():
 def rig():
     body = Bone('body', (0, 17, 0))
     body.add(box(*TORSO, 'body', 'torso'))
-    body.add(box(-2, -4, -4, 4, 1, 8, 'body', 'torso_top'))
+    body.add(box(-2, -4, -4, 4, 1, 8, 'body', 'torso_top', inflate=(0, 0, -0.15)))
     for z, hgt in ((-3.5, 1), (-0.5, 2), (2.5, 1)):
         body.add(box(-0.5, -4 - hgt, z, 1, hgt, 2, 'leaf', 'spine'))
 
@@ -58,7 +58,7 @@ def rig():
     body.add(head, wing_l, wing_r, tail, backpack((0, -3, 1.5), TORSO, (-1, 3)))
 
     legs = []
-    for name, x, z in (('leg_fr', -2, -3), ('leg_fl', 2, -3), ('leg_br', -2, 3.5), ('leg_bl', 2, 3.5)):
+    for name, x, z in (('leg_fr', -2.1, -3), ('leg_fl', 2.1, -3), ('leg_br', -1.9, 3.3), ('leg_bl', 1.9, 3.3)):
         legs.append(Bone(name, (x, 20, z)).add(box(-1.5, 0, -1.5, 3, 4, 3, 'body', 'leg')))
     return [body] + legs
 
@@ -141,9 +141,8 @@ def _wing(c, expr):
 
 def _tail_leaf(c, expr):
     lf = c.m('leaf').r
-    w, h = c.w, c.h   # w = 4 (x), h = 6 (z) on top/bottom faces; tip at row 0 (back) for 'top'
-    rows = ['.XX.', '.XX.', 'XXXX', 'XXXX', 'XXXX', '.XX.'] if c.face == 'top' else ['.XX.', 'XXXX', 'XXXX', 'XXXX', '.XX.', '.XX.']
-    rows = ['..X.' if c.face == 'top' else '.X..'] + rows[1:]
+    w, h = c.w, c.h   # w = 4 (x), h = 6 (z), the tip is in row 0; the same outline above and below
+    rows = ['.XX.', 'XXXX', 'XXXX', 'XXXX', 'XXXX', '.XX.']
     for y, row in enumerate(rows[:h]):
         for x, ch in enumerate(row[:w]):
             if ch == '.':

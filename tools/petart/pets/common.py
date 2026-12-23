@@ -14,16 +14,16 @@ def backpack_mats():
     }
 
 
-def backpack(pivot, torso, straps_z, w=6, h=5, d=5, lid=2, yoff=0.0):
+def backpack(pivot, torso, straps_z, w=6, h=5, d=5, lid=2, yoff=0.0, strap=0.2):
     """pivot: on top of the torso (body-local). torso: (x, y, z, w, h, d) of the torso box in body
-    space, used to wrap the straps. straps_z: body-local z positions of the strap bands."""
+    space, used to wrap the straps. straps_z: body-local z positions of the strap bands. strap: how far they stand off."""
     bp = Bone('backpack', pivot)
     bp.add(box(-w / 2, -h + lid + yoff, -d / 2, w, h - lid, d, 'chest', 'bp_chest'))
     bp.add(box(-w / 2, -h + yoff, -d / 2, w, lid, d, 'chest_lid', 'bp_lid', inflate=0.25))
     tx, ty, tz, tw, th, td = torso
     px, py, pz = pivot
     for i, z in enumerate(straps_z):
-        bp.add(box(tx - px, ty - py, z - pz, tw, th, 1, 'strap', 'bp_strap', inflate=0.2))
+        bp.add(box(tx - px, ty - py, z - pz, tw, th, 1, 'strap', 'bp_strap', inflate=strap))
     return bp
 
 
@@ -145,7 +145,7 @@ def leaf_plane(c, tip, light, mid, dark, vein_col=None, stem=None):
             c.px(x, y, vc)
 
 
-def backpack_back(pivot, torso, strap_ys, w=6, h=5, d=4, lid=2):
+def backpack_back(pivot, torso, strap_ys, w=6, h=5, d=4, lid=2, strap=0.2):
     """Backpack for upright pets: chest hangs on the back (+Z), straps ring the body horizontally.
     pivot: body-local point on the middle of the back surface."""
     bp = Bone('backpack', pivot)
@@ -154,5 +154,5 @@ def backpack_back(pivot, torso, strap_ys, w=6, h=5, d=4, lid=2):
     tx, ty, tz, tw, th, td = torso
     px, py, pz = pivot
     for y in strap_ys:
-        bp.add(box(tx - px, y - py, tz - pz, tw, 1, td, 'strap', 'bp_strap', inflate=0.2))
+        bp.add(box(tx - px, y - py, tz - pz, tw, 1, td, 'strap', 'bp_strap', inflate=strap))
     return bp

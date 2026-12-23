@@ -29,7 +29,7 @@ def rig():
 
     # the wisp's face is part of the body blob; 'head' only carries the eyes plane offsets for look-at
     head = Bone('head', (0, -4, -3.5))
-    head.add(box(-3, -2, -0.1, 6, 4, 0, 'sculk', 'face', faces=('front',)))
+    head.add(box(-3, -2, -0.15, 6, 4, 0, 'sculk', 'face', faces=('front', 'back'), gap=0))
     body.add(head)
 
     for side, x, rz in (('l', 2.5, 18), ('r', -2.5, -18)):
@@ -46,7 +46,7 @@ def rig():
     tail3 = Bone('tail3', (0, 2, 0), (25, 0, 0)).add(box(-0.5, 0, -0.5, 1, 2, 1, 'deep', 'tail3'))
     tail2.add(tail3)
     tail.add(tail2)
-    body.add(tail, backpack_back((0, -3.5, 3.5), BODY, (-4,)))
+    body.add(tail, backpack_back((0, -3.5, 3.5), BODY, (-4,), strap=(0.2, 0.2, 0.3)))
     return [body]
 
 
@@ -85,6 +85,8 @@ def _face(c, expr):
         for x0 in (0, 4):
             c.px(x0, 0, (240, 255, 255))
             c.glow(x0, 0, (240, 255, 255))
+    if c.face == 'back':    # seen over the edge of the body when the head turns
+        c.from_behind()
 
 
 def _bulb(c, expr):

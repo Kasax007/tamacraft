@@ -27,7 +27,7 @@ def mats():
 def rig():
     body = Bone('body', (0, 17, 0))
     body.add(box(*TORSO, 'body', 'torso'))
-    body.add(box(-2.5, -4, -4, 5, 1, 8, 'body', 'torso_top'))
+    body.add(box(-2.5, -4, -4, 5, 1, 8, 'body', 'torso_top', inflate=(0, 0, -0.15)))
     for z, hgt in ((-3.5, 1), (-0.5, 2), (2.5, 1)):
         body.add(box(-0.5, -4 - hgt, z, 1, hgt, 2, 'plate', 'spike'))
 
@@ -54,7 +54,7 @@ def rig():
     body.add(head, wing_l, wing_r, tail, backpack((0, -3, 1.5), TORSO, (-1, 3)))
 
     legs = []
-    for name, x, z in (('leg_fr', -2.5, -3), ('leg_fl', 2.5, -3), ('leg_br', -2.5, 3.5), ('leg_bl', 2.5, 3.5)):
+    for name, x, z in (('leg_fr', -2.6, -3), ('leg_fl', 2.6, -3), ('leg_br', -2.4, 3.3), ('leg_bl', 2.4, 3.3)):
         legs.append(Bone(name, (x, 20, z)).add(box(-1.5, 0, -1.5, 3, 4, 3, 'body', 'leg')))
     return [body] + legs
 

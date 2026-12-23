@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "tamacraft:block/furniture",
   "textures": {
     "top": "tamacraft:block/bouncy_mushroom_cap_top",
     "side": "tamacraft:block/bouncy_mushroom_cap_side",

@@ -16,6 +16,13 @@ from dataclasses import dataclass, field
 FACES = ('top', 'bottom', 'right', 'front', 'left', 'back')
 JAVA_DIR = {'top': 'DOWN', 'bottom': 'UP', 'right': 'WEST', 'front': 'NORTH', 'left': 'EAST', 'back': 'SOUTH'}
 
+# Two faces in the same plane flicker in the game (z-fighting). Whatever would share a plane with its neighbour is moved or resized
+# by at least 0.15 px in the pet files; ZFightTest (./gradlew test) checks it.
+#
+# The game draws only the outer side of a face. So a flat part (wing, ear, leaf, flame) is two sheets, one for each side, this many
+# pixels apart. And where one can look behind a face, e.g. through the notch of an ear, its inner side is a face of its own.
+SHEET_GAP = 0.2
+
 
 @dataclass
 class Cube:
@@ -27,9 +34,11 @@ class Cube:
     d: int
     mat: str = 'base'
     name: str = ''
-    inflate: float = 0.0
+    inflate: float = 0.0         # bigger on every side by this much; or (x, y, z), negative = smaller. The texture stays the same
     faces: tuple = None          # subset of FACES that exist (None = all six)
     uv: tuple = None             # filled in by the packer
+    gap: float = SHEET_GAP       # flat parts with two faces: distance between the two sheets
+    open: bool = False           # one can look behind its faces, so they need inner sides; build.py finds out from the picture
 
     def regions(self):
         """Texture rectangles (u, v, width, height) per face."""
@@ -46,6 +55,36 @@ class Cube:
 
     def has(self, face):
         return self.faces is None or face in self.faces
+
+    def grow(self):
+        return tuple(self.inflate) if isinstance(self.inflate, tuple) else (self.inflate,) * 3
+
+    def pieces(self):
+        """What is drawn: the box itself, or for a flat part with two faces one sheet per face, a little apart."""
+        flat = [i for i, size in enumerate((self.w, self.h, self.d)) if size == 0]
+        if not flat or self.faces is None or len(self.faces) != 2:
+            return [(self.x, self.y, self.z, self.faces)]
+        out = []
+        for f in self.faces:
+            at = [self.x, self.y, self.z]
+            at[flat[0]] += self.gap / 2 * (1 if f in ('left', 'bottom', 'back') else -1)
+            out.append((*at, (f,)))
+        return out
+
+    def inside(self):
+        """The inner sides of its faces, as flat boxes: (texture corner, x, y, z, w, h, d, face, mirrored). Each lies in the plane of
+        the outer side and shows the same picture at the same place, seen from behind."""
+        assert not any(self.grow()), 'inner sides of a deformed box: not needed so far'
+        (u, v), x, y, z, w, h, d = self.uv, self.x, self.y, self.z, self.w, self.h, self.d
+        sides = {
+            'top': ((u - w, v), x, y, z, w, 0, d, 'bottom', False),
+            'bottom': ((u + w, v), x, y + h, z, w, 0, d, 'top', False),
+            'right': ((u, v), x, y, z, 0, h, d, 'right', True),       # a mirrored face without width looks the other way
+            'front': ((u + d - w, v + d), x, y, z, w, h, 0, 'back', True),
+            'left': ((u + w, v), x + w, y, z, 0, h, d, 'left', True),
+            'back': ((u + 2 * d + w, v + d), x, y, z + d, w, h, 0, 'front', True),
+        }
+        return [sides[f] for f in FACES if self.has(f)]
 
     def footprint(self):
         return 2 * (self.w + self.d), self.d + self.h
@@ -76,8 +115,8 @@ class Bone:
         return None
 
 
-def box(x, y, z, w, h, d, mat='base', name='', inflate=0.0, faces=None):
-    return Cube(x, y, z, w, h, d, mat, name, inflate, faces)
+def box(x, y, z, w, h, d, mat='base', name='', inflate=0.0, faces=None, gap=SHEET_GAP):
+    return Cube(x, y, z, w, h, d, mat, name, inflate, faces, gap=gap)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -131,14 +170,23 @@ def java_layer(method, roots, tex_w, tex_h):
         var = 'p_' + bone.name
         parts = ['CubeListBuilder.create()']
         for c in bone.cubes:
-            parts.append(f'.texOffs({c.uv[0]}, {c.uv[1]})')
-            if c.faces is not None:
-                dirs = ', '.join('Direction.' + JAVA_DIR[f] for f in c.faces)
-                parts.append(f'.addBox({_f(c.x)}, {_f(c.y)}, {_f(c.z)}, {_f(c.w)}, {_f(c.h)}, {_f(c.d)}, EnumSet.of({dirs}))')
-            elif c.inflate:
-                parts.append(f'.addBox({_f(c.x)}, {_f(c.y)}, {_f(c.z)}, {_f(c.w)}, {_f(c.h)}, {_f(c.d)}, new CubeDeformation({_f(c.inflate)}))')
-            else:
-                parts.append(f'.addBox({_f(c.x)}, {_f(c.y)}, {_f(c.z)}, {_f(c.w)}, {_f(c.h)}, {_f(c.d)})')
+            for x, y, z, faces in c.pieces():
+                parts.append(f'.texOffs({c.uv[0]}, {c.uv[1]})')
+                size = f'{_f(x)}, {_f(y)}, {_f(z)}, {_f(c.w)}, {_f(c.h)}, {_f(c.d)}'
+                g = c.grow()
+                if faces is not None:
+                    assert not any(g), 'the game has no box with chosen faces and a deformation'
+                    dirs = ', '.join('Direction.' + JAVA_DIR[f] for f in faces)
+                    parts.append(f'.addBox({size}, EnumSet.of({dirs}))')
+                elif any(g):
+                    grow = _f(g[0]) if g[0] == g[1] == g[2] else ', '.join(_f(v) for v in g)
+                    parts.append(f'.addBox({size}, new CubeDeformation({grow}))')
+                else:
+                    parts.append(f'.addBox({size})')
+            for (u, v), x, y, z, w, h, d, face, mirrored in c.inside() if c.open else ():
+                parts.append(f'.texOffs({u}, {v})' + ('.mirror()' if mirrored else ''))
+                size = f'{_f(x)}, {_f(y)}, {_f(z)}, {_f(w)}, {_f(h)}, {_f(d)}'
+                parts.append(f'.addBox({size}, EnumSet.of(Direction.{JAVA_DIR[face]}))' + ('.mirror(false)' if mirrored else ''))
         rx, ry, rz = (math.radians(a) for a in bone.rot)
         px, py, pz = bone.pivot
         pose = f'PartPose.offsetAndRotation({_f(px)}, {_f(py)}, {_f(pz)}, {_f(rx)}, {_f(ry)}, {_f(rz)})'
@@ -189,29 +237,30 @@ def quads(roots, pose=None, hidden=()):
         tt = [t[i] + _mv(M, [px + dx, py + dy, pz + dz])[i] for i in range(3)]
         MM = _mm(M, R)
         for c in bone.cubes:
-            g = c.inflate
-            x0, y0, z0 = c.x - g, c.y - g, c.z - g
-            x1, y1, z1 = c.x + c.w + g, c.y + c.h + g, c.z + c.d + g
-            T0, T1, T2, T3 = (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)
-            L0, L1, L2, L3 = (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)
-            u, v = c.uv
-            w, h, d = c.w, c.h, c.d
-            u0, u1, u2, u22, u3, u4 = u, u + d, u + d + w, u + d + w + w, u + d + w + d, u + d + w + d + w
-            v0, v1, v2 = v, v + d, v + d + h
-            polys = {
-                'top': ([L1, L0, T0, T1], u1, v0, u2, v1, (0, -1, 0)),
-                'bottom': ([T2, T3, L3, L2], u2, v1, u22, v0, (0, 1, 0)),
-                'right': ([T0, L0, L3, T3], u0, v1, u1, v2, (-1, 0, 0)),
-                'front': ([T1, T0, T3, T2], u1, v1, u2, v2, (0, 0, -1)),
-                'left': ([L1, T1, T2, L2], u2, v1, u3, v2, (1, 0, 0)),
-                'back': ([L0, L1, L2, L3], u3, v1, u4, v2, (0, 0, 1)),
-            }
-            for f, (vs, a0, b0, a1, b1, n) in polys.items():
-                if not c.has(f):
-                    continue
-                uvs = [(a1, b0), (a0, b0), (a0, b1), (a1, b1)]
-                wv = [[tt[i] + _mv(MM, list(p))[i] for i in range(3)] for p in vs]
-                out.append((wv, uvs, _mv(MM, list(n))))
+            for x, y, z, faces in c.pieces():
+                gx, gy, gz = c.grow()
+                x0, y0, z0 = x - gx, y - gy, z - gz
+                x1, y1, z1 = x + c.w + gx, y + c.h + gy, z + c.d + gz
+                T0, T1, T2, T3 = (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)
+                L0, L1, L2, L3 = (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)
+                u, v = c.uv
+                w, h, d = c.w, c.h, c.d
+                u0, u1, u2, u22, u3, u4 = u, u + d, u + d + w, u + d + w + w, u + d + w + d, u + d + w + d + w
+                v0, v1, v2 = v, v + d, v + d + h
+                polys = {
+                    'top': ([L1, L0, T0, T1], u1, v0, u2, v1, (0, -1, 0)),
+                    'bottom': ([T2, T3, L3, L2], u2, v1, u22, v0, (0, 1, 0)),
+                    'right': ([T0, L0, L3, T3], u0, v1, u1, v2, (-1, 0, 0)),
+                    'front': ([T1, T0, T3, T2], u1, v1, u2, v2, (0, 0, -1)),
+                    'left': ([L1, T1, T2, L2], u2, v1, u3, v2, (1, 0, 0)),
+                    'back': ([L0, L1, L2, L3], u3, v1, u4, v2, (0, 0, 1)),
+                }
+                for f, (vs, a0, b0, a1, b1, n) in polys.items():
+                    if faces is not None and f not in faces:
+                        continue
+                    uvs = [(a1, b0), (a0, b0), (a0, b1), (a1, b1)]
+                    wv = [[tt[i] + _mv(MM, list(p))[i] for i in range(3)] for p in vs]
+                    out.append((wv, uvs, _mv(MM, list(n))))
         for ch in bone.children:
             rec(ch, MM, tt)
 

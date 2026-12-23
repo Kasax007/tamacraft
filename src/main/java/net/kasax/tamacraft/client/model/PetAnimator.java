@@ -65,6 +65,25 @@ public final class PetAnimator {
         }
     }
 
+    /**
+     * Makes the body wider and longer (its height is up to the caller). The legs grow with it: they would pass through the sides
+     * of the belly and of the backpack straps otherwise, and flicker while they are level with them.
+     */
+    static void widen(PetModel m, float f) {
+        if (m.body != null) {
+            m.body.xScale *= f;
+            m.body.zScale *= f;
+        }
+        for (ModelPart leg : new ModelPart[]{m.legFL, m.legFR, m.legBL, m.legBR, m.legL, m.legR}) {
+            if (leg != null) {
+                leg.x *= f;
+                leg.z *= f;
+                leg.xScale *= f;
+                leg.zScale *= f;
+            }
+        }
+    }
+
     static void setX(@Nullable ModelPart p, float xRot) {
         if (p != null) {
             p.xRot = xRot;
@@ -168,7 +187,9 @@ public final class PetAnimator {
     static void idle(PetModel m, PetRenderState s, float t, boolean sleeping) {
         float breathe = Mth.sin(t * (sleeping ? 0.06F : 0.09F));
         if (m.body != null) {
-            m.body.y += breathe * (sleeping ? 0.35F : 0.18F);
+            // the toad breathes less: its back should not get level with the haunches, and in bed not with the cushions
+            boolean toad = m.species == PetSpecies.HEX_TOAD;
+            m.body.y += breathe * (sleeping ? toad ? 0.2F : 0.35F : toad ? 0.14F : 0.18F);
         }
         float happy = s.tame ? Mth.clamp((s.mood - 40) / 50F, 0, 1) : 0.4F;
         // tail sway: happier pets wag more
@@ -276,7 +297,7 @@ public final class PetAnimator {
     static void sitPose(PetModel m, PetRenderState s) {
         switch (m.species) {
             case FROST_PENGUIN, PEBBLE_GOLEM -> {
-                off(m.body, 0, 1.4F, 0);
+                off(m.body, 0, 1.6F, 0);
                 setX(m.legL, -1.35F);
                 setX(m.legR, -1.35F);
                 off(m.legL, 0, 0.4F, 0);
@@ -287,7 +308,7 @@ public final class PetAnimator {
             case MIMIC -> {
                 off(m.body, 0, 2.5F, 0);
                 for (ModelPart leg : new ModelPart[]{m.legFL, m.legFR, m.legBL, m.legBR}) {
-                    off(leg, 0, -0.5F, 0);
+                    off(leg, 0, -1.0F, 0);      // tucked in, not level with the bottom of the chest
                 }
             }
             default -> {
@@ -325,7 +346,7 @@ public final class PetAnimator {
                 rot(m.armR, 0, 0, -0.15F);
             }
             case HEX_TOAD -> {
-                off(m.body, 0, 0.9F, 0);
+                off(m.body, 0, 1.65F, 0);
                 rot(m.head, 0.12F, 0, 0);
             }
             case SCULK_WISP -> {
@@ -338,9 +359,11 @@ public final class PetAnimator {
             case MIMIC -> {
                 off(m.body, 0, 2.5F, 0);
                 for (ModelPart leg : new ModelPart[]{m.legFL, m.legFR, m.legBL, m.legBR}) {
-                    off(leg, 0, -0.5F, 0);
+                    off(leg, 0, -1.0F, 0);
                 }
-                rot(m.head, 0.21F, 0, 0);     // lid shut
+                rot(m.head, 0.21F, 0, 0);     // lid shut, the teeth behind the wood
+                off(m.teeth, 0, 0, 0.6F);
+                off(m.fangs, 0, 0, 0.6F);
             }
             default -> {
                 if (!quadruped(m)) {
@@ -360,8 +383,8 @@ public final class PetAnimator {
                 rot(m.tail, -0.45F, 0.9F, 0);
                 rot(m.tail2, 0, 0.7F, 0);
                 rot(m.tail3, 0, 0.5F, 0);
-                rot(m.wingL, 0, 0, 0.45F);
-                rot(m.wingR, 0, 0, -0.45F);
+                rot(m.wingL, 0, 0, 0.37F);      // folded down, but not flat on the back: that flickers
+                rot(m.wingR, 0, 0, -0.37F);
                 rot(m.earL, 0.3F, 0, -0.2F);
                 rot(m.earR, 0.3F, 0, 0.2F);
             }
@@ -418,7 +441,7 @@ public final class PetAnimator {
 
     static void scared(PetModel m, PetRenderState s, float t) {
         m.rootPart().x += Mth.sin(t * 2.7F) * 0.22F;
-        off(m.body, 0, 0.8F, 0);
+        off(m.body, 0, 0.6F, 0);
         rot(m.head, 0.2F, 0, 0);
         rot(m.earL, 0.5F, 0, -0.4F);
         rot(m.earR, 0.5F, 0, 0.4F);
@@ -530,7 +553,7 @@ public final class PetAnimator {
             case BREATH -> {
                 rot(m.head, -0.18F * e, 0, 0);
                 rot(m.jaw, 0.65F * e, 0, 0);
-                off(m.body, 0, 0, 0.8F * e);
+                off(m.body, 0, 0, (quadruped(m) ? 0.35F : 0.8F) * e);     // further back the chest is level with the front legs
                 rot(m.wingL, 0, 0, -0.5F * e);
                 rot(m.wingR, 0, 0, 0.5F * e);
                 rot(m.antennaL, -0.4F * e, 0, 0.3F * e);
@@ -635,23 +658,29 @@ public final class PetAnimator {
                 rot(m.legFR, -0.4F * e, 0, 0);
                 rot(m.armL, 0, 0, -1.0F * e);
                 rot(m.armR, 0, 0, 1.0F * e);
-                rot(m.wingL, 0, 0, 0.5F * e);
-                rot(m.wingR, 0, 0, -0.5F * e);
+                rot(m.wingL, 0, 0, 0.37F * e);
+                rot(m.wingR, 0, 0, -0.37F * e);
                 if (sp == PetSpecies.MIMIC) {
                     rot(m.head, -0.7F * e, 0, 0);
                 }
             }
             case BOUNCE -> {
                 float squash = Mth.sin(t * PI);
+                float height = 1 - 0.18F * squash;
                 if (m.body != null) {
-                    m.body.yScale *= 1 - 0.18F * squash;
-                    m.body.xScale *= 1 + 0.1F * squash;
-                    m.body.zScale *= 1 + 0.1F * squash;
+                    m.body.yScale *= height;
+                }
+                widen(m, 1 + 0.1F * squash);
+                if (sp == PetSpecies.HEX_TOAD) {        // the haunches are as high as the back and go down with it
+                    for (ModelPart leg : new ModelPart[]{m.legBL, m.legBR}) {
+                        leg.y = Mth.lerp(height, m.body.y, leg.y);
+                        leg.yScale *= height;
+                    }
                 }
                 rot(m.armL, 0, 0, -1.4F * squash);
                 rot(m.armR, 0, 0, 1.4F * squash);
-                rot(m.wingL, 0, 0, -0.6F * squash);
-                rot(m.wingR, 0, 0, 0.6F * squash);
+                rot(m.wingL, 0, 0, -0.5F * squash);
+                rot(m.wingR, 0, 0, 0.5F * squash);
             }
             case COUGH -> {
                 float jolt = hop(t, 0.3F, 0.55F);
@@ -745,11 +774,7 @@ public final class PetAnimator {
                 rot(m.sproutR, 0, 0, -0.6F * e);
             }
             case HEX_TOAD -> {
-                if (m.body != null) {
-                    float puff = 1 + 0.18F * hop(t, 0.1F, 0.6F);
-                    m.body.xScale *= puff;
-                    m.body.zScale *= puff;
-                }
+                widen(m, 1 + 0.18F * hop(t, 0.1F, 0.6F));
                 root.y -= hop(t, 0.6F, 0.95F) * 3F;
                 rot(m.hat, -0.3F * e, 0, 0.2F * e);
             }

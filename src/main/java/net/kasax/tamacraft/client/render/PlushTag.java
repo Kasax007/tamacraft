@@ -2,6 +2,7 @@ package net.kasax.tamacraft.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.EnumSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kasax.tamacraft.Tamacraft;
@@ -15,6 +16,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
 
@@ -27,10 +29,12 @@ public final class PlushTag {
     private PlushTag() {
     }
 
-    /** A flat 7 x 7 px card in the YZ plane (both faces textured), sewn on at its top corner. */
+    /** A flat 7 x 7 px card in the YZ plane, sewn on at its top corner: two sheets a little apart, one for each side. */
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("tag", CubeListBuilder.create().texOffs(0, 0).addBox(0, 0, 0, 0, 7, 7), PartPose.ZERO);
+        mesh.getRoot().addOrReplaceChild("tag", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-0.15F, 0, 0, 0, 7, 7, EnumSet.of(Direction.WEST))
+                .texOffs(0, 0).addBox(0.15F, 0, 0, 0, 7, 7, EnumSet.of(Direction.EAST)), PartPose.ZERO);
         return LayerDefinition.create(mesh, 16, 16);
     }
 
@@ -72,7 +76,7 @@ public final class PlushTag {
         poseStack.rotateDegrees(Axis.YP, 62);    // turned towards the front so you see the heart
         poseStack.rotateDegrees(Axis.XP, -8);    // and hanging a little askew
         poseStack.scale(0.65F, 0.65F, 0.65F);
-        collector.submitModelPart(tag, poseStack, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, null, -1, outline);
+        collector.submitModelPart(tag, poseStack, RenderTypes.entityCutoutCull(TEXTURE), light, OverlayTexture.NO_OVERLAY, null, -1, outline);
         poseStack.popPose();
     }
 }

@@ -44,6 +44,10 @@ dependencies {
 	compileOnly "maven.modrinth:rei:26.3.824+fabric"
 	compileOnly "maven.modrinth:architectury-api:22.0.5+fabric"
 
+	// unit tests (src/test), run by ./gradlew build and test
+	testImplementation "org.junit.jupiter:junit-jupiter:5.13.4"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
 	// ./gradlew runClientGameTest -PwithJei (or -PwithRei) loads the recipe viewer next to the mod
 	if (project.hasProperty("withJei")) {
 		localRuntime "maven.modrinth:jei:31.16.0.87"
@@ -84,11 +88,27 @@ loom {
 }
 // ./gradlew runClientGameTest -Ptests=blocks (or pets) runs only that part of the client tests;
 // -Ptests=checks runs only the functional pet checks and real-click tests (no screenshots); combine: -Ptests=blocks,checks
+// -Ptests=zfight (never part of a normal run): series of pictures with small camera steps, to look for flickering faces
 tasks.matching { it.name == 'runClientGameTest' }.configureEach {
 	if (project.hasProperty('tests')) jvmArgs "-Dtama.tests=${project.property('tests')}"
 }
 tasks.matching { it.name == 'runFilm' }.configureEach {
 	onlyIf { project.hasProperty('film') }
+}
+
+// ZFightTest puts all models together the way the game draws them and fails if two faces lie in the same plane (z-fighting).
+// It looks at some thousand poses per pet; -PallPoses takes three times as many.
+test {
+	useJUnitPlatform()
+	maxHeapSize = "1G"
+	systemProperty "junit.jupiter.execution.parallel.enabled", "true"
+	if (project.hasProperty("allPoses")) systemProperty "zfight.moments", 48
+	workingDir = layout.buildDirectory.dir("test-run").get().asFile
+	doFirst { workingDir.mkdirs() }
+	testLogging {
+		events "failed"
+		exceptionFormat "full"
+	}
 }
 
 processResources {

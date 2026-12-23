@@ -93,7 +93,7 @@ public class PetPortraitRenderer implements BlockEntityRenderer<PetPortraitBlock
 
         if (state.name != null && state.nameWidth > 0) {
             poseStack.pushPose();
-            poseStack.translate(0, PLATE_Y, PLATE_Z - 0.002F);
+            poseStack.translate(0, PLATE_Y, PLATE_Z - 0.01F);   // far enough from the plate not to flicker
             poseStack.rotateDegrees(Axis.YP, 180);
             float ts = Math.min(1F / 130F, PLATE_WIDTH / state.nameWidth);
             poseStack.scale(ts, -ts, ts);

@@ -28,17 +28,23 @@ def rig():
     body = Bone('body', (0, 21, 0))
     body.add(box(-5, -6, -4, 10, 6, 8, 'oak', 'base'))
     body.add(box(-4.5, -6.5, -3.5, 9, 0, 7, 'mouth', 'mouth', faces=('top',)))
-    for x in (-4, -1, 2):
-        body.add(box(x, -7, -4, 2, 1, 1, 'tooth', 'tooth'))
-    tongue = Bone('tongue', (0, -6.6, -1)).add(box(-1.5, -0.4, -2.5, 3, 1, 5, 'tongue', 'tongue'))
+    # Both rows of teeth stand a little in front of the wood; the animator draws them in when the lid shuts.
+    teeth = Bone('teeth', (0, -6, -4.15))
+    teeth.add(box(-4, -1, 0, 2, 1, 1, 'tooth', 'tooth'))
+    teeth.add(box(-1, -1, 0, 2, 1, 1, 'tooth', 'tooth', inflate=(-0.15, 0.05, 0)))     # behind the latch, never level with it
+    teeth.add(box(2, -1, 0, 2, 1, 1, 'tooth', 'tooth'))
+    body.add(teeth)
+    tongue = Bone('tongue', (0, -6.4, -1)).add(box(-1.5, -0.4, -2.5, 3, 1, 5, 'tongue', 'tongue'))
     body.add(tongue)
 
     head = Bone('head', (0, -6, 4), (-12, 0, 0))   # lid, hinged at the back, resting a little ajar
-    head.add(box(-5, -4, -8, 10, 4, 8, 'oak', 'lid'))
+    head.add(box(-5, -4, -8, 10, 4, 8, 'oak', 'lid', inflate=(0.15, 0, 0)))
     head.add(box(-4.5, 0.4, -7.5, 9, 0, 7, 'mouth', 'lid_inside', faces=('bottom',)))
-    for x in (-2.5, 0.5, 3):
-        head.add(box(x - 0.5, 0, -8, 1, 1, 1, 'tooth', 'fang'))
-    head.add(box(-1, -1, -8.5, 2, 2, 1, 'oak', 'latch'))
+    head.add(box(-1, -0.8, -8.5, 2, 2, 1, 'oak', 'latch'))
+    fangs = Bone('fangs', (0, 0, -8.3))
+    for x in (-3.2, -0.4, 2.4):
+        fangs.add(box(x, 0, 0, 1, 1, 1, 'tooth', 'fang'))
+    head.add(fangs)
     # mini chest backpack rides on the lid
     from pets.common import backpack
     bp = backpack((0, -4, -4), (-5, -4, -8, 10, 4, 8), (), w=6, h=4, d=4)
@@ -46,7 +52,7 @@ def rig():
     body.add(head)
 
     legs = []
-    for name, x, z in (('leg_fr', -3.5, -2.5), ('leg_fl', 3.5, -2.5), ('leg_br', -3.5, 2.5), ('leg_bl', 3.5, 2.5)):
+    for name, x, z in (('leg_fr', -3.6, -2.5), ('leg_fl', 3.6, -2.5), ('leg_br', -3.4, 2.5), ('leg_bl', 3.4, 2.5)):
         legs.append(Bone(name, (x, 21, z)).add(box(-1, 0, -1, 2, 3, 2, 'dark', 'leg')))
     return [body] + legs
 

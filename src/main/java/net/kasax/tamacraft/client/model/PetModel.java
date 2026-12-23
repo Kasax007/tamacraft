@@ -7,6 +7,7 @@ import net.kasax.tamacraft.client.render.PetRenderState;
 import net.kasax.tamacraft.pet.PetSpecies;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -19,10 +20,10 @@ public class PetModel extends EntityModel<PetRenderState> {
     final PetSpecies species;
     final @Nullable ModelPart body, head, jaw, earL, earR, tail, tail2, tail3, wingL, wingR;
     final @Nullable ModelPart legFL, legFR, legBL, legBR, legL, legR, armL, armR;
-    final @Nullable ModelPart backpack, tongue, scarfTail, antennaL, antennaR, sproutL, sproutR, hat, hatTip, crest, flower;
+    final @Nullable ModelPart backpack, tongue, scarfTail, antennaL, antennaR, sproutL, sproutR, hat, hatTip, crest, flower, teeth, fangs;
 
     public PetModel(ModelPart root, PetSpecies species) {
-        super(root);
+        super(root, RenderTypes::entityCutoutCull);    // outer sides only: wings and leaves are two sheets, one for each side
         this.species = species;
         Function<String, @Nullable ModelPart> p = root.createPartLookup();
         this.body = p.apply("body");
@@ -54,6 +55,8 @@ public class PetModel extends EntityModel<PetRenderState> {
         this.hatTip = p.apply("hat_tip");
         this.crest = p.apply("crest");
         this.flower = p.apply("flower");
+        this.teeth = p.apply("teeth");
+        this.fangs = p.apply("fangs");
     }
 
     public ModelPart rootPart() {

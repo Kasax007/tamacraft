@@ -492,14 +492,15 @@ PLUSH_WOOL = {'desert_dragon': 'yellow', 'jungle_dragon': 'lime', 'tide_dragon':
               'mimic': 'yellow'}
 write(os.path.join(ASSETS, 'models/item/template_plush.json'), {
     'textures': {'particle': 'minecraft:block/white_wool'},
-    'display': {   # as vanilla's template_copper_golem_statue, scaled for a smaller figure
+    'display': {   # as vanilla's template_copper_golem_statue, scaled for a smaller figure (fixed: z -0.25, else
+                   # the frost penguin's flippers would be level with the leather of an item frame and flicker)
         'gui': {'rotation': [30, 45, 180], 'translation': [0, 2, 0], 'scale': [0.85, 0.85, 0.85]},
         'ground': {'rotation': [0, 0, 180], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
         'firstperson_righthand': {'rotation': [0, -45, 180], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
         'firstperson_lefthand': {'rotation': [0, -45, 180], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
         'thirdperson_righthand': {'rotation': [0, -45, 180], 'translation': [0, 4, 0], 'scale': [0.5, 0.5, 0.5]},
         'thirdperson_lefthand': {'rotation': [0, -45, 180], 'translation': [0, 4, 0], 'scale': [0.5, 0.5, 0.5]},
-        'fixed': {'rotation': [0, 180, 180], 'translation': [0, 3, 0], 'scale': [0.75, 0.75, 0.75]},
+        'fixed': {'rotation': [0, 180, 180], 'translation': [0, 3, -0.25], 'scale': [0.75, 0.75, 0.75]},
         'on_shelf': {'rotation': [0, 0, 180], 'translation': [0, 8, 0], 'scale': [1, 1, 1]},
         'head': {'rotation': [0, 180, 180], 'translation': [0, 22.5, 0], 'scale': [1, 1, 1]},
     }})

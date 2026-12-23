@@ -29,25 +29,25 @@ def mats():
 def rig():
     body = Bone('body', (0, 22, 0))
     body.add(box(*TORSO, 'skin', 'torso'))
-    body.add(box(-3, -5, -1, 6, 1, 5, 'skin', 'torso_top'))
+    body.add(box(-3, -5, -1, 6, 1, 5, 'skin', 'torso_top', inflate=(-0.15, 0, 0)))
 
     head = Bone('head', (0, -3, -2))
-    head.add(box(-4, -3, -5, 8, 4, 5, 'skin', 'head'))
-    head.add(box(-4, -5, -4.5, 3, 2, 3, 'skin', 'eye_bump'))
-    head.add(box(1, -5, -4.5, 3, 2, 3, 'skin', 'eye_bump_l'))
+    head.add(box(-4, -3, -5, 8, 4, 5, 'skin', 'head', inflate=(-0.15, 0, 0)))
+    head.add(box(-3.85, -5, -4.5, 3, 2, 3, 'skin', 'eye_bump'))
+    head.add(box(0.85, -5, -4.5, 3, 2, 3, 'skin', 'eye_bump_l'))
     tongue = Bone('tongue', (0, 0.5, -5)).add(box(-1, 0, -6, 2, 1, 6, 'tongue', 'tongue'))
     hat = Bone('hat', (0, -3, -1), (-8, 0, 6))
     hat.add(box(-3.5, 0, -3.5, 7, 0, 7, 'hat', 'brim', faces=('top', 'bottom')))
-    hat.add(box(-2, -2, -2, 4, 2, 4, 'hat', 'cone1'))
+    hat.add(box(-2, -2, -2, 4, 2, 4, 'hat', 'cone1', faces=('top', 'right', 'front', 'left', 'back')))
     hat.add(box(-1.5, -3, -1.5, 3, 1, 3, 'hat', 'cone2'))
     tip = Bone('hat_tip', (0, -3, 0), (-30, 0, 10)).add(box(-1, -2, -1, 2, 2, 2, 'hat', 'cone3'))
     hat.add(tip)
     head.add(tongue, hat)
 
-    body.add(head, backpack((0, -4, 2.5), TORSO, (1, 3.5), w=6, h=4, d=4))
+    body.add(head, backpack((0, -4, 2.5), TORSO, (1, 3.5), w=6, h=4, d=4, strap=(0.2, 0.3, 0.2)))   # never level with the haunches
 
     legs = []
-    for name, x in (('leg_fl', 3), ('leg_fr', -3)):
+    for name, x in (('leg_fl', 3.15), ('leg_fr', -3.15)):
         legs.append(Bone(name, (x, 20, -5)).add(box(-1, 0, -1, 2, 4, 2, 'skin', 'arm')))
     for name, x, sx in (('leg_bl', 4, 0), ('leg_br', -4, -3)):
         legs.append(Bone(name, (x, 21, 2)).add(box(sx, -3, -3, 3, 4, 5, 'skin', 'haunch'),
@@ -117,7 +117,8 @@ def _eye_bump(c, expr, side):
         elif expr == 'love':
             shape(c, ['R.R', '.R.'], {'R': (230, 50, 90)})
             c.px(0, 0, (230, 50, 90)); c.px(2, 0, (230, 50, 90)); c.px(1, 1, (230, 50, 90))
-            c.px(1, 0, c.m('skin').r[3])
+            for x, y in ((1, 0), (0, 1), (2, 1)):       # skin around the heart, else you look into the empty bump
+                c.px(x, y, c.m('skin').r[3])
             c.glow(1, 1, (255, 90, 130), 160)
     elif c.face == 'top':
         c.fill(c.m('skin').r[3])

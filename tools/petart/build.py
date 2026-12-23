@@ -58,6 +58,13 @@ def paint_texture(mod, roots, tw, th, expr):
     return tex
 
 
+def see_behind(c, textures):
+    """Can one look behind the faces of this part? Flat with a picture on one side only, or a box with holes in its picture."""
+    if 0 in (c.w, c.h, c.d):
+        return len(c.faces) == 1
+    return any((t.rgba[v:v + h, u:u + w, 3] < 26).any() for t in textures for f, (u, v, w, h) in c.regions().items() if c.has(f))
+
+
 def build(name):
     mod = importlib.import_module('pets.' + name)
     roots = mod.rig()
@@ -80,6 +87,10 @@ def build(name):
             elif not np.array_equal(tex.glow, base_glow):
                 Image.fromarray(tex.glow, 'RGBA').save(os.path.join(d, f'{name}_glow_{expr}.png'))
                 glow_variants.append(expr)
+    for r in roots:
+        for b in r.walk():
+            for c in b.cubes:
+                c.open = see_behind(c, textures.values())
     java = java_layer('create' + camel(name)[0].upper() + camel(name)[1:], roots, tw, th)
     # previews
     os.makedirs(OUT, exist_ok=True)

@@ -44,7 +44,7 @@ def rig():
     arm_r = Bone('arm_r', (-4, -5, 0), (0, 0, 8)).add(box(-2, 0, -1, 2, 4, 2, 'stone_d', 'arm'))
     crystal = Bone('crystal', (1.5, -6, 3.5), (25, 0, 20)).add(box(-0.5, -3, -0.5, 1, 3, 1, 'stone', 'crystal'),
                                                                 box(1, -2, 0, 1, 2, 1, 'stone', 'crystal'))
-    body.add(arm_l, arm_r, crystal, backpack_back((-1.5, -4, 3.5), BODY, (-5,), w=5, h=5, d=3))
+    body.add(arm_l, arm_r, crystal, backpack_back((-1.5, -4, 3.5), BODY, (-5,), w=5, h=5, d=3, strap=(0.4, 0.2, 0.2)))
 
     legs = []
     for name, x in (('leg_l', 2), ('leg_r', -2)):

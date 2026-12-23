@@ -134,3 +134,7 @@ Java 25, `./gradlew build`. Art and sound sources live in `tools/` (`tools/petar
 `./gradlew runClientGameTest` renders a review gallery into `build/run/clientGameTest/screenshots` and logs
 functional checks as `[TamaTest] PASS/FAIL`. Headless: start `Xvfb :98`, then run it with
 `DISPLAY=:98 SDL_VIDEO_FORCE_EGL=1` (needs the Mesa EGL libraries).
+
+`./gradlew test` (part of every build) looks for z-fighting: it puts all blocks, items and pets together the way the
+game draws them, in every pose, and fails with a list if two visible faces lie in the same plane, or if one can look
+through a pet.

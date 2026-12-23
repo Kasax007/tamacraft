@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "tamacraft:block/furniture",
   "textures": {
     "shell": "tamacraft:block/egg_lamp_shell_lit",
     "side": "tamacraft:block/egg_lamp_side_lit",

@@ -29,14 +29,14 @@ def mats():
 def rig():
     body = Bone('body', (0, 17, 0))
     body.add(box(*TORSO, 'body', 'torso'))
-    body.add(box(-2.5, -4, -4, 5, 1, 8, 'back', 'torso_top'))
-    body.add(box(-0.5, -7, -3, 1, 3, 5, 'back', 'dorsal'))
+    body.add(box(-2.5, -4, -4, 5, 1, 8, 'back', 'torso_top', inflate=(0, 0, -0.15)))
+    body.add(box(-0.5, -6.8, -3, 1, 3, 5, 'back', 'dorsal'))
 
     head = Bone('head', (0, -2.5, -5))
     head.add(box(-4, -6, -6, 8, 7, 7, 'body', 'head'))
     head.add(box(-3, -7, -5, 6, 1, 5, 'back', 'head_top'))
     head.add(box(-2, -1, -8, 4, 2, 2, 'body', 'snout'))
-    head.add(box(-0.5, -9, -3, 1, 2, 3, 'back', 'head_fin'))
+    head.add(box(-0.5, -8.8, -3.15, 1, 2, 3, 'back', 'head_fin'))
     jaw = Bone('jaw', (0, 1, -6)).add(box(-2, 0, -2, 4, 1, 2, 'belly', 'jaw'))
     ear_l = Bone('ear_l', (4, -4, -2), (0, 20, -35)).add(box(0, 0, 0, 5, 0, 4, 'fin', 'ear_fin_l', faces=('top', 'bottom')))
     ear_r = Bone('ear_r', (-4, -4, -2), (0, -20, 35)).add(box(-5, 0, 0, 5, 0, 4, 'fin', 'ear_fin_r', faces=('top', 'bottom')))
@@ -51,7 +51,7 @@ def rig():
     body.add(head, tail, backpack((0, -3, 1.5), TORSO, (-1, 3)))
 
     legs = []
-    for name, x, z in (('leg_fr', -2.5, -3), ('leg_fl', 2.5, -3), ('leg_br', -2.5, 3.5), ('leg_bl', 2.5, 3.5)):
+    for name, x, z in (('leg_fr', -2.6, -3), ('leg_fl', 2.6, -3), ('leg_br', -2.4, 3.3), ('leg_bl', 2.4, 3.3)):
         legs.append(Bone(name, (x, 20, z)).add(box(-1.5, 0, -1.5, 3, 4, 3, 'body', 'leg')))
     return [body] + legs
 

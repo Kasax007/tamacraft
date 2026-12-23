@@ -17,7 +17,7 @@ OPP = {"down": "up", "up": "down", "north": "south", "south": "north", "west": "
 def default_uv(d, frm, to):
     fx, fy, fz = frm
     tx, ty, tz = to
-    return {
+    u0, v0, u1, v1 = {
         "down": [fx, 16 - tz, tx, 16 - fz],
         "up": [fx, fz, tx, tz],
         "north": [16 - tx, 16 - ty, 16 - fx, 16 - fy],
@@ -25,10 +25,22 @@ def default_uv(d, frm, to):
         "west": [fz, 16 - ty, tz, 16 - fy],
         "east": [16 - tz, 16 - ty, 16 - fz, 16 - fy],
     }[d]
+    (u0, u1), (v0, v1) = _wrap(u0, u1), _wrap(v0, v1)
+    return [u0, v0, u1, v1]
+
+
+def _wrap(a, b):
+    """Boxes that stick out of the block cell: repeat the texture. Beyond its edge lies whatever texture the game put there."""
+    if a >= 0 and b <= 16:
+        return a, b
+    assert b - a <= 16, "a face longer than its texture: split the box"
+    a, b = a % 16, a % 16 + (b - a)
+    return (a, b) if b <= 16 else (16 - (b - a), 16)
 
 
 def _clean(v):
-    return int(v) if float(v).is_integer() else float(v)
+    v = round(float(v), 4)
+    return int(v) if v.is_integer() else v
 
 
 def rotate_point(p, rot):

@@ -27,7 +27,7 @@ public final class PetModels {
                 .texOffs(0, 0)
                 .addBox(-3.5F, -3F, -5F, 7F, 6F, 10F)
                 .texOffs(0, 16)
-                .addBox(-2.5F, -4F, -4F, 5F, 1F, 8F)
+                .addBox(-2.5F, -4F, -4F, 5F, 1F, 8F, new CubeDeformation(0F, 0F, -0.15F))
                 .texOffs(42, 52)
                 .addBox(-0.5F, -5F, -3.5F, 1F, 1F, 2F)
                 .texOffs(46, 48)
@@ -57,19 +57,47 @@ public final class PetModels {
                 PartPose.offsetAndRotation(-2.5F, -7F, -2F, -0.6109F, 0F, -0.3142F));
         PartDefinition p_ear_l = p_head.addOrReplaceChild("ear_l", CubeListBuilder.create()
                 .texOffs(52, 47)
-                .addBox(0F, -1F, 0F, 1F, 3F, 3F),
+                .addBox(0F, -1F, 0F, 1F, 3F, 3F)
+                .texOffs(51, 47)
+                .addBox(0F, -1F, 0F, 1F, 0F, 3F, EnumSet.of(Direction.UP))
+                .texOffs(53, 47)
+                .addBox(0F, 2F, 0F, 1F, 0F, 3F, EnumSet.of(Direction.DOWN))
+                .texOffs(52, 47).mirror()
+                .addBox(0F, -1F, 0F, 0F, 3F, 3F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(54, 50).mirror()
+                .addBox(0F, -1F, 0F, 1F, 3F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(53, 47).mirror()
+                .addBox(1F, -1F, 0F, 0F, 3F, 3F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(59, 50).mirror()
+                .addBox(0F, -1F, 3F, 1F, 3F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(4F, -5F, -2.5F, 0F, 0.3491F, 0.2618F));
         PartDefinition p_ear_r = p_head.addOrReplaceChild("ear_r", CubeListBuilder.create()
                 .texOffs(22, 48)
-                .addBox(-1F, -1F, 0F, 1F, 3F, 3F),
+                .addBox(-1F, -1F, 0F, 1F, 3F, 3F)
+                .texOffs(21, 48)
+                .addBox(-1F, -1F, 0F, 1F, 0F, 3F, EnumSet.of(Direction.UP))
+                .texOffs(23, 48)
+                .addBox(-1F, 2F, 0F, 1F, 0F, 3F, EnumSet.of(Direction.DOWN))
+                .texOffs(22, 48).mirror()
+                .addBox(-1F, -1F, 0F, 0F, 3F, 3F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(24, 51).mirror()
+                .addBox(-1F, -1F, 0F, 1F, 3F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(23, 48).mirror()
+                .addBox(0F, -1F, 0F, 0F, 3F, 3F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(29, 51).mirror()
+                .addBox(-1F, -1F, 3F, 1F, 3F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(-4F, -5F, -2.5F, 0F, -0.3491F, -0.2618F));
         PartDefinition p_wing_l = p_body.addOrReplaceChild("wing_l", CubeListBuilder.create()
                 .texOffs(34, 14)
-                .addBox(0F, -6F, 0F, 0F, 6F, 7F, EnumSet.of(Direction.WEST, Direction.EAST)),
+                .addBox(-0.1F, -6F, 0F, 0F, 6F, 7F, EnumSet.of(Direction.WEST))
+                .texOffs(34, 14)
+                .addBox(0.1F, -6F, 0F, 0F, 6F, 7F, EnumSet.of(Direction.EAST)),
                 PartPose.offsetAndRotation(3F, -3F, -2F, -0.1745F, 0F, 0.9599F));
         PartDefinition p_wing_r = p_body.addOrReplaceChild("wing_r", CubeListBuilder.create()
                 .texOffs(48, 14)
-                .addBox(0F, -6F, 0F, 0F, 6F, 7F, EnumSet.of(Direction.WEST, Direction.EAST)),
+                .addBox(-0.1F, -6F, 0F, 0F, 6F, 7F, EnumSet.of(Direction.WEST))
+                .texOffs(48, 14)
+                .addBox(0.1F, -6F, 0F, 0F, 6F, 7F, EnumSet.of(Direction.EAST)),
                 PartPose.offsetAndRotation(-3F, -3F, -2F, -0.1745F, 0F, -0.9599F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
                 .texOffs(22, 27)
@@ -81,7 +109,9 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 0F, 5F, 0.1745F, 0F, 0F));
         PartDefinition p_tail3 = p_tail2.addOrReplaceChild("tail3", CubeListBuilder.create()
                 .texOffs(30, 48)
-                .addBox(-2F, 0F, -0.5F, 4F, 0F, 4F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-2F, -0.1F, -0.5F, 4F, 0F, 4F, EnumSet.of(Direction.DOWN))
+                .texOffs(30, 48)
+                .addBox(-2F, 0.1F, -0.5F, 4F, 0F, 4F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(0F, 0F, 4F, 0.1396F, 0F, 0F));
         PartDefinition p_backpack = p_body.addOrReplaceChild("backpack", CubeListBuilder.create()
                 .texOffs(0, 25)
@@ -96,19 +126,19 @@ public final class PetModels {
         PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
                 .texOffs(16, 35)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(-2.5F, 20F, -3F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-2.6F, 20F, -3F, 0F, 0F, 0F));
         PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
                 .texOffs(0, 40)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(2.5F, 20F, -3F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(2.6F, 20F, -3F, 0F, 0F, 0F));
         PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
                 .texOffs(28, 41)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(-2.5F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-2.4F, 20F, 3.3F, 0F, 0F, 0F));
         PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
                 .texOffs(40, 41)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(2.5F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(2.4F, 20F, 3.3F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -119,7 +149,7 @@ public final class PetModels {
                 .texOffs(0, 0)
                 .addBox(-3F, -3F, -5F, 6F, 6F, 10F)
                 .texOffs(0, 16)
-                .addBox(-2F, -4F, -4F, 4F, 1F, 8F)
+                .addBox(-2F, -4F, -4F, 4F, 1F, 8F, new CubeDeformation(0F, 0F, -0.15F))
                 .texOffs(12, 58)
                 .addBox(-0.5F, -5F, -3.5F, 1F, 1F, 2F)
                 .texOffs(58, 41)
@@ -143,31 +173,45 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0.5F, -7F, -1F, 0F, 0F, 0F));
         PartDefinition p_sprout_l = p_crest.addOrReplaceChild("sprout_l", CubeListBuilder.create()
                 .texOffs(42, 48)
-                .addBox(-1.5F, 0F, 0F, 3F, 0F, 5F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-1.5F, -0.1F, 0F, 3F, 0F, 5F, EnumSet.of(Direction.DOWN))
+                .texOffs(42, 48)
+                .addBox(-1.5F, 0.1F, 0F, 3F, 0F, 5F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(0F, 0F, 0F, -0.6109F, -0.6109F, 0F));
         PartDefinition p_sprout_r = p_crest.addOrReplaceChild("sprout_r", CubeListBuilder.create()
                 .texOffs(0, 53)
-                .addBox(-1.5F, 0F, 0F, 3F, 0F, 5F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-1.5F, -0.1F, 0F, 3F, 0F, 5F, EnumSet.of(Direction.DOWN))
+                .texOffs(0, 53)
+                .addBox(-1.5F, 0.1F, 0F, 3F, 0F, 5F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(-1F, 0F, 0F, -0.6109F, 0.6109F, 0F));
         PartDefinition p_ear_l = p_head.addOrReplaceChild("ear_l", CubeListBuilder.create()
                 .texOffs(28, 57)
-                .addBox(0F, 0F, 0F, 5F, 0F, 3F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(0F, -0.1F, 0F, 5F, 0F, 3F, EnumSet.of(Direction.DOWN))
+                .texOffs(28, 57)
+                .addBox(0F, 0.1F, 0F, 5F, 0F, 3F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(4F, -4F, -2F, 0F, 0.4363F, -0.5236F));
         PartDefinition p_ear_r = p_head.addOrReplaceChild("ear_r", CubeListBuilder.create()
                 .texOffs(44, 57)
-                .addBox(-5F, 0F, 0F, 5F, 0F, 3F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-5F, -0.1F, 0F, 5F, 0F, 3F, EnumSet.of(Direction.DOWN))
+                .texOffs(44, 57)
+                .addBox(-5F, 0.1F, 0F, 5F, 0F, 3F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(-4F, -4F, -2F, 0F, -0.4363F, 0.5236F));
         PartDefinition p_flower = p_head.addOrReplaceChild("flower", CubeListBuilder.create()
                 .texOffs(42, 53)
-                .addBox(-2F, 0F, -2F, 4F, 0F, 4F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-2F, -0.1F, -2F, 4F, 0F, 4F, EnumSet.of(Direction.DOWN))
+                .texOffs(42, 53)
+                .addBox(-2F, 0.1F, -2F, 4F, 0F, 4F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(-3F, -7.05F, -3F, 0F, 0F, -0.2094F));
         PartDefinition p_wing_l = p_body.addOrReplaceChild("wing_l", CubeListBuilder.create()
                 .texOffs(32, 14)
-                .addBox(0F, -5F, 0F, 0F, 5F, 8F, EnumSet.of(Direction.WEST, Direction.EAST)),
+                .addBox(-0.1F, -5F, 0F, 0F, 5F, 8F, EnumSet.of(Direction.WEST))
+                .texOffs(32, 14)
+                .addBox(0.1F, -5F, 0F, 0F, 5F, 8F, EnumSet.of(Direction.EAST)),
                 PartPose.offsetAndRotation(2.5F, -3F, -2F, -0.1745F, 0F, 1.0821F));
         PartDefinition p_wing_r = p_body.addOrReplaceChild("wing_r", CubeListBuilder.create()
                 .texOffs(48, 14)
-                .addBox(0F, -5F, 0F, 0F, 5F, 8F, EnumSet.of(Direction.WEST, Direction.EAST)),
+                .addBox(-0.1F, -5F, 0F, 0F, 5F, 8F, EnumSet.of(Direction.WEST))
+                .texOffs(48, 14)
+                .addBox(0.1F, -5F, 0F, 0F, 5F, 8F, EnumSet.of(Direction.EAST)),
                 PartPose.offsetAndRotation(-2.5F, -3F, -2F, -0.1745F, 0F, -1.0821F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
                 .texOffs(22, 27)
@@ -179,7 +223,9 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 0F, 5F, 0.1396F, 0F, 0F));
         PartDefinition p_tail3 = p_tail2.addOrReplaceChild("tail3", CubeListBuilder.create()
                 .texOffs(22, 48)
-                .addBox(-2F, 0F, -0.5F, 4F, 0F, 6F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-2F, -0.1F, -0.5F, 4F, 0F, 6F, EnumSet.of(Direction.DOWN))
+                .texOffs(22, 48)
+                .addBox(-2F, 0.1F, -0.5F, 4F, 0F, 6F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(0F, 0F, 5F, 0.1047F, 0F, 0F));
         PartDefinition p_backpack = p_body.addOrReplaceChild("backpack", CubeListBuilder.create()
                 .texOffs(0, 25)
@@ -194,19 +240,19 @@ public final class PetModels {
         PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
                 .texOffs(52, 34)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(-2F, 20F, -3F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-2.1F, 20F, -3F, 0F, 0F, 0F));
         PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
                 .texOffs(0, 40)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(2F, 20F, -3F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(2.1F, 20F, -3F, 0F, 0F, 0F));
         PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
                 .texOffs(28, 41)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(-2F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-1.9F, 20F, 3.3F, 0F, 0F, 0F));
         PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
                 .texOffs(40, 41)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(2F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(1.9F, 20F, 3.3F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -217,9 +263,21 @@ public final class PetModels {
                 .texOffs(0, 0)
                 .addBox(-3.5F, -3F, -5F, 7F, 6F, 10F)
                 .texOffs(34, 14)
-                .addBox(-2.5F, -4F, -4F, 5F, 1F, 8F)
+                .addBox(-2.5F, -4F, -4F, 5F, 1F, 8F, new CubeDeformation(0F, 0F, -0.15F))
                 .texOffs(38, 23)
-                .addBox(-0.5F, -7F, -3F, 1F, 3F, 5F),
+                .addBox(-0.5F, -6.8F, -3F, 1F, 3F, 5F)
+                .texOffs(37, 23)
+                .addBox(-0.5F, -6.8F, -3F, 1F, 0F, 5F, EnumSet.of(Direction.UP))
+                .texOffs(39, 23)
+                .addBox(-0.5F, -3.8F, -3F, 1F, 0F, 5F, EnumSet.of(Direction.DOWN))
+                .texOffs(38, 23).mirror()
+                .addBox(-0.5F, -6.8F, -3F, 0F, 3F, 5F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(42, 28).mirror()
+                .addBox(-0.5F, -6.8F, -3F, 1F, 3F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(39, 23).mirror()
+                .addBox(0.5F, -6.8F, -3F, 0F, 3F, 5F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(49, 28).mirror()
+                .addBox(-0.5F, -6.8F, 2F, 1F, 3F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(0F, 17F, 0F, 0F, 0F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(34, 0)
@@ -229,7 +287,19 @@ public final class PetModels {
                 .texOffs(0, 45)
                 .addBox(-2F, -1F, -8F, 4F, 2F, 2F)
                 .texOffs(56, 37)
-                .addBox(-0.5F, -9F, -3F, 1F, 2F, 3F),
+                .addBox(-0.5F, -8.8F, -3.15F, 1F, 2F, 3F)
+                .texOffs(55, 37)
+                .addBox(-0.5F, -8.8F, -3.15F, 1F, 0F, 3F, EnumSet.of(Direction.UP))
+                .texOffs(57, 37)
+                .addBox(-0.5F, -6.8F, -3.15F, 1F, 0F, 3F, EnumSet.of(Direction.DOWN))
+                .texOffs(56, 37).mirror()
+                .addBox(-0.5F, -8.8F, -3.15F, 0F, 2F, 3F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(58, 40).mirror()
+                .addBox(-0.5F, -8.8F, -3.15F, 1F, 2F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(57, 37).mirror()
+                .addBox(0.5F, -8.8F, -3.15F, 0F, 2F, 3F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(63, 40).mirror()
+                .addBox(-0.5F, -8.8F, -0.15F, 1F, 2F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(0F, -2.5F, -5F, 0F, 0F, 0F));
         PartDefinition p_jaw = p_head.addOrReplaceChild("jaw", CubeListBuilder.create()
                 .texOffs(0, 49)
@@ -237,11 +307,15 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 1F, -6F, 0F, 0F, 0F));
         PartDefinition p_ear_l = p_head.addOrReplaceChild("ear_l", CubeListBuilder.create()
                 .texOffs(36, 44)
-                .addBox(0F, 0F, 0F, 5F, 0F, 4F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(0F, -0.1F, 0F, 5F, 0F, 4F, EnumSet.of(Direction.DOWN))
+                .texOffs(36, 44)
+                .addBox(0F, 0.1F, 0F, 5F, 0F, 4F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(4F, -4F, -2F, 0F, 0.3491F, -0.6109F));
         PartDefinition p_ear_r = p_head.addOrReplaceChild("ear_r", CubeListBuilder.create()
                 .texOffs(36, 48)
-                .addBox(-5F, 0F, 0F, 5F, 0F, 4F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-5F, -0.1F, 0F, 5F, 0F, 4F, EnumSet.of(Direction.DOWN))
+                .texOffs(36, 48)
+                .addBox(-5F, 0.1F, 0F, 5F, 0F, 4F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(-4F, -4F, -2F, 0F, -0.3491F, 0.6109F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
                 .texOffs(22, 23)
@@ -253,7 +327,9 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 0F, 5F, 0.1047F, 0F, 0F));
         PartDefinition p_tail3 = p_tail2.addOrReplaceChild("tail3", CubeListBuilder.create()
                 .texOffs(12, 44)
-                .addBox(-3.5F, 0F, -1F, 7F, 0F, 5F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-3.5F, -0.1F, -1F, 7F, 0F, 5F, EnumSet.of(Direction.DOWN))
+                .texOffs(12, 44)
+                .addBox(-3.5F, 0.1F, -1F, 7F, 0F, 5F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(0F, 0F, 5F, 0.0698F, 0F, 0F));
         PartDefinition p_backpack = p_body.addOrReplaceChild("backpack", CubeListBuilder.create()
                 .texOffs(0, 16)
@@ -268,19 +344,19 @@ public final class PetModels {
         PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
                 .texOffs(50, 30)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(-2.5F, 20F, -3F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-2.6F, 20F, -3F, 0F, 0F, 0F));
         PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
                 .texOffs(32, 31)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(2.5F, 20F, -3F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(2.6F, 20F, -3F, 0F, 0F, 0F));
         PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
                 .texOffs(44, 37)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(-2.5F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-2.4F, 20F, 3.3F, 0F, 0F, 0F));
         PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
                 .texOffs(0, 38)
                 .addBox(-1.5F, 0F, -1.5F, 3F, 4F, 3F),
-                PartPose.offsetAndRotation(2.5F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(2.4F, 20F, 3.3F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -291,13 +367,13 @@ public final class PetModels {
                 .texOffs(0, 0)
                 .addBox(-4F, -7F, -3.5F, 8F, 7F, 7F)
                 .texOffs(16, 22)
-                .addBox(-3F, -1F, -3F, 6F, 1F, 6F, new CubeDeformation(0.01F))
+                .addBox(-3F, -1.2F, -3F, 6F, 1F, 6F)
                 .texOffs(30, 13)
-                .addBox(-4F, -7F, -3.5F, 8F, 2F, 7F, new CubeDeformation(0.3F)),
+                .addBox(-4F, -7F, -3.5F, 8F, 2F, 7F, new CubeDeformation(0.4F, 0.3F, 0.3F)),
                 PartPose.offsetAndRotation(0F, 22F, 0F, 0F, 0F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(30, 0)
-                .addBox(-4F, -6F, -3.5F, 8F, 6F, 7F)
+                .addBox(-4F, -6F, -3.5F, 8F, 6F, 7F, new CubeDeformation(0.15F, 0F, 0F))
                 .texOffs(16, 29)
                 .addBox(-3F, -7F, -2.5F, 6F, 1F, 5F)
                 .texOffs(22, 35)
@@ -309,12 +385,36 @@ public final class PetModels {
                 PartPose.offsetAndRotation(2.5F, -6F, -3.6F, 0.1396F, 0F, -0.1047F));
         PartDefinition p_arm_l = p_body.addOrReplaceChild("arm_l", CubeListBuilder.create()
                 .texOffs(0, 22)
-                .addBox(0F, 0F, -1.5F, 1F, 5F, 3F),
-                PartPose.offsetAndRotation(4F, -6F, 0F, 0F, 0F, -0.2094F));
+                .addBox(0F, 0F, -1.5F, 1F, 5F, 3F)
+                .texOffs(-1, 22)
+                .addBox(0F, 0F, -1.5F, 1F, 0F, 3F, EnumSet.of(Direction.UP))
+                .texOffs(1, 22)
+                .addBox(0F, 5F, -1.5F, 1F, 0F, 3F, EnumSet.of(Direction.DOWN))
+                .texOffs(0, 22).mirror()
+                .addBox(0F, 0F, -1.5F, 0F, 5F, 3F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(2, 25).mirror()
+                .addBox(0F, 0F, -1.5F, 1F, 5F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(1, 22).mirror()
+                .addBox(1F, 0F, -1.5F, 0F, 5F, 3F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(7, 25).mirror()
+                .addBox(0F, 0F, 1.5F, 1F, 5F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
+                PartPose.offsetAndRotation(4.15F, -6F, 0F, 0F, 0F, -0.2094F));
         PartDefinition p_arm_r = p_body.addOrReplaceChild("arm_r", CubeListBuilder.create()
                 .texOffs(8, 22)
-                .addBox(-1F, 0F, -1.5F, 1F, 5F, 3F),
-                PartPose.offsetAndRotation(-4F, -6F, 0F, 0F, 0F, 0.2094F));
+                .addBox(-1F, 0F, -1.5F, 1F, 5F, 3F)
+                .texOffs(7, 22)
+                .addBox(-1F, 0F, -1.5F, 1F, 0F, 3F, EnumSet.of(Direction.UP))
+                .texOffs(9, 22)
+                .addBox(-1F, 5F, -1.5F, 1F, 0F, 3F, EnumSet.of(Direction.DOWN))
+                .texOffs(8, 22).mirror()
+                .addBox(-1F, 0F, -1.5F, 0F, 5F, 3F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(10, 25).mirror()
+                .addBox(-1F, 0F, -1.5F, 1F, 5F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(9, 22).mirror()
+                .addBox(0F, 0F, -1.5F, 0F, 5F, 3F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(15, 25).mirror()
+                .addBox(-1F, 0F, 1.5F, 1F, 5F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
+                PartPose.offsetAndRotation(-4.15F, -6F, 0F, 0F, 0F, 0.2094F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
                 .texOffs(12, 35)
                 .addBox(-1.5F, -1F, 0F, 3F, 1F, 2F),
@@ -325,7 +425,7 @@ public final class PetModels {
                 .texOffs(38, 29)
                 .addBox(-3F, -2.5F, 0F, 6F, 2F, 4F, new CubeDeformation(0.25F))
                 .texOffs(0, 14)
-                .addBox(-4F, -0.5F, -7F, 8F, 1F, 7F, new CubeDeformation(0.2F)),
+                .addBox(-4F, -0.5F, -7F, 8F, 1F, 7F, new CubeDeformation(0.35F, 0.2F, 0.2F)),
                 PartPose.offsetAndRotation(0F, -3.5F, 3.5F, 0F, 0F, 0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l", CubeListBuilder.create()
                 .texOffs(30, 35)
@@ -349,13 +449,13 @@ public final class PetModels {
                 .texOffs(0, 0)
                 .addBox(-3F, -3F, -5F, 6F, 6F, 10F)
                 .texOffs(0, 16)
-                .addBox(-2F, -4F, -4F, 4F, 1F, 8F)
+                .addBox(-2F, -4F, -4F, 4F, 1F, 8F, new CubeDeformation(0F, 0F, -0.15F))
                 .texOffs(12, 37)
-                .addBox(-0.5F, -6F, -4F, 1F, 2F, 2F)
+                .addBox(-0.5F, -6F, -4F, 1F, 2F, 2F, new CubeDeformation(0F, 0F, -0.15F))
                 .texOffs(28, 36)
-                .addBox(-0.5F, -7F, -1F, 1F, 3F, 2F)
+                .addBox(-0.5F, -7F, -1F, 1F, 3F, 2F, new CubeDeformation(0F, 0F, -0.15F))
                 .texOffs(46, 39)
-                .addBox(-0.5F, -6F, 2F, 1F, 2F, 2F),
+                .addBox(-0.5F, -6F, 2F, 1F, 2F, 2F, new CubeDeformation(0F, 0F, -0.15F)),
                 PartPose.offsetAndRotation(0F, 16F, 0F, 0F, 0F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(32, 0)
@@ -371,25 +471,53 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 0F, -5F, 0F, 0F, 0F));
         PartDefinition p_ear_l = p_head.addOrReplaceChild("ear_l", CubeListBuilder.create()
                 .texOffs(0, 37)
-                .addBox(-1F, -4F, -0.5F, 2F, 4F, 1F),
+                .addBox(-1F, -4F, -0.5F, 2F, 4F, 1F)
+                .texOffs(-2, 37)
+                .addBox(-1F, -4F, -0.5F, 2F, 0F, 1F, EnumSet.of(Direction.UP))
+                .texOffs(2, 37)
+                .addBox(-1F, 0F, -0.5F, 2F, 0F, 1F, EnumSet.of(Direction.DOWN))
+                .texOffs(0, 37).mirror()
+                .addBox(-1F, -4F, -0.5F, 0F, 4F, 1F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(-1, 38).mirror()
+                .addBox(-1F, -4F, -0.5F, 2F, 4F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(2, 37).mirror()
+                .addBox(1F, -4F, -0.5F, 0F, 4F, 1F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(4, 38).mirror()
+                .addBox(-1F, -4F, 0.5F, 2F, 4F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(2F, -5F, -2.5F, -0.1745F, 0F, 0.2094F));
         PartDefinition p_ear_r = p_head.addOrReplaceChild("ear_r", CubeListBuilder.create()
                 .texOffs(6, 37)
-                .addBox(-1F, -4F, -0.5F, 2F, 4F, 1F),
+                .addBox(-1F, -4F, -0.5F, 2F, 4F, 1F)
+                .texOffs(4, 37)
+                .addBox(-1F, -4F, -0.5F, 2F, 0F, 1F, EnumSet.of(Direction.UP))
+                .texOffs(8, 37)
+                .addBox(-1F, 0F, -0.5F, 2F, 0F, 1F, EnumSet.of(Direction.DOWN))
+                .texOffs(6, 37).mirror()
+                .addBox(-1F, -4F, -0.5F, 0F, 4F, 1F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(5, 38).mirror()
+                .addBox(-1F, -4F, -0.5F, 2F, 4F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(8, 37).mirror()
+                .addBox(1F, -4F, -0.5F, 0F, 4F, 1F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(10, 38).mirror()
+                .addBox(-1F, -4F, 0.5F, 2F, 4F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(-2F, -5F, -2.5F, -0.1745F, 0F, -0.2094F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
                 .texOffs(24, 22)
                 .addBox(-1F, -1F, 0F, 2F, 2F, 5F),
-                PartPose.offsetAndRotation(0F, -2F, 5F, 0.6109F, 0F, 0F));
+                PartPose.offsetAndRotation(0F, -1.85F, 5F, 0.6109F, 0F, 0F));
         PartDefinition p_tail2 = p_tail.addOrReplaceChild("tail2", CubeListBuilder.create()
                 .texOffs(50, 34)
-                .addBox(-1F, -1F, 0F, 2F, 2F, 3F),
+                .addBox(-1F, -1F, 0F, 2F, 2F, 3F, new CubeDeformation(-0.15F, 0F, 0F)),
                 PartPose.offsetAndRotation(0F, 0F, 5F, -0.3491F, 0F, 0F));
         PartDefinition p_tail3 = p_tail2.addOrReplaceChild("tail3", CubeListBuilder.create()
                 .texOffs(18, 36)
-                .addBox(-2.5F, -4F, 0F, 5F, 5F, 0F, EnumSet.of(Direction.NORTH, Direction.SOUTH))
+                .addBox(-2.5F, -4F, 0.15F, 5F, 5F, 0F, EnumSet.of(Direction.NORTH))
+                .texOffs(18, 36)
+                .addBox(-2.5F, -4F, 0.35F, 5F, 5F, 0F, EnumSet.of(Direction.SOUTH))
                 .texOffs(32, 12)
-                .addBox(0F, -4F, -2.5F, 0F, 5F, 5F, EnumSet.of(Direction.WEST, Direction.EAST)),
+                .addBox(-0.1F, -4F, -2.5F, 0F, 5F, 5F, EnumSet.of(Direction.WEST))
+                .texOffs(32, 12)
+                .addBox(0.1F, -4F, -2.5F, 0F, 5F, 5F, EnumSet.of(Direction.EAST)),
                 PartPose.offsetAndRotation(0F, 0F, 3F, 0F, 0F, 0F));
         PartDefinition p_backpack = p_body.addOrReplaceChild("backpack", CubeListBuilder.create()
                 .texOffs(42, 12)
@@ -404,19 +532,19 @@ public final class PetModels {
         PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
                 .texOffs(14, 25)
                 .addBox(-1F, 0F, -1F, 2F, 5F, 2F),
-                PartPose.offsetAndRotation(-1.75F, 19F, -3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-1.65F, 19F, -3.5F, 0F, 0F, 0F));
         PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
                 .texOffs(52, 27)
                 .addBox(-1F, 0F, -1F, 2F, 5F, 2F),
-                PartPose.offsetAndRotation(1.75F, 19F, -3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(1.65F, 19F, -3.5F, 0F, 0F, 0F));
         PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
                 .texOffs(22, 29)
                 .addBox(-1F, 0F, -1F, 2F, 5F, 2F),
-                PartPose.offsetAndRotation(-1.75F, 19F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-1.83F, 19F, 3.6F, 0F, 0F, 0F));
         PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
                 .texOffs(30, 29)
                 .addBox(-1F, 0F, -1F, 2F, 5F, 2F),
-                PartPose.offsetAndRotation(1.75F, 19F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(1.83F, 19F, 3.6F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -433,7 +561,9 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 14F, 0F, 0F, 0F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(24, 21)
-                .addBox(-3F, -2F, -0.1F, 6F, 4F, 0F, EnumSet.of(Direction.NORTH)),
+                .addBox(-3F, -2F, -0.15F, 6F, 4F, 0F, EnumSet.of(Direction.NORTH))
+                .texOffs(24, 21)
+                .addBox(-3F, -2F, -0.15F, 6F, 4F, 0F, EnumSet.of(Direction.SOUTH)),
                 PartPose.offsetAndRotation(0F, -4F, -3.5F, 0F, 0F, 0F));
         PartDefinition p_antenna_l = p_body.addOrReplaceChild("antenna_l", CubeListBuilder.create()
                 .texOffs(60, 0)
@@ -477,7 +607,7 @@ public final class PetModels {
                 .texOffs(40, 15)
                 .addBox(-3F, -2.5F, 0F, 6F, 2F, 4F, new CubeDeformation(0.25F))
                 .texOffs(28, 0)
-                .addBox(-3.5F, -0.5F, -7F, 7F, 1F, 7F, new CubeDeformation(0.2F)),
+                .addBox(-3.5F, -0.5F, -7F, 7F, 1F, 7F, new CubeDeformation(0.2F, 0.2F, 0.3F)),
                 PartPose.offsetAndRotation(0F, -3.5F, 3.5F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
@@ -487,7 +617,7 @@ public final class PetModels {
         PartDefinition root = mesh.getRoot();
         PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(0, 0)
-                .addBox(-2.5F, -2F, -4.5F, 5F, 5F, 9F)
+                .addBox(-2.5F, -2F, -4.5F, 5F, 5F, 9F, new CubeDeformation(-0.15F, 0F, 0F))
                 .texOffs(28, 12)
                 .addBox(-1.5F, -3F, -3.5F, 3F, 1F, 7F),
                 PartPose.offsetAndRotation(0F, 17F, 0F, 0F, 0F, 0F));
@@ -501,11 +631,35 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, -1F, -4.5F, 0F, 0F, 0F));
         PartDefinition p_ear_l = p_head.addOrReplaceChild("ear_l", CubeListBuilder.create()
                 .texOffs(32, 31)
-                .addBox(-1.5F, -2F, -0.5F, 3F, 2F, 1F),
+                .addBox(-1.5F, -2F, -0.5F, 3F, 2F, 1F)
+                .texOffs(29, 31)
+                .addBox(-1.5F, -2F, -0.5F, 3F, 0F, 1F, EnumSet.of(Direction.UP))
+                .texOffs(35, 31)
+                .addBox(-1.5F, 0F, -0.5F, 3F, 0F, 1F, EnumSet.of(Direction.DOWN))
+                .texOffs(32, 31).mirror()
+                .addBox(-1.5F, -2F, -0.5F, 0F, 2F, 1F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(30, 32).mirror()
+                .addBox(-1.5F, -2F, -0.5F, 3F, 2F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(35, 31).mirror()
+                .addBox(1.5F, -2F, -0.5F, 0F, 2F, 1F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(37, 32).mirror()
+                .addBox(-1.5F, -2F, 0.5F, 3F, 2F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(2F, -6F, -2.5F, -0.0873F, 0F, 0.2094F));
         PartDefinition p_ear_r = p_head.addOrReplaceChild("ear_r", CubeListBuilder.create()
                 .texOffs(40, 31)
-                .addBox(-1.5F, -2F, -0.5F, 3F, 2F, 1F),
+                .addBox(-1.5F, -2F, -0.5F, 3F, 2F, 1F)
+                .texOffs(37, 31)
+                .addBox(-1.5F, -2F, -0.5F, 3F, 0F, 1F, EnumSet.of(Direction.UP))
+                .texOffs(43, 31)
+                .addBox(-1.5F, 0F, -0.5F, 3F, 0F, 1F, EnumSet.of(Direction.DOWN))
+                .texOffs(40, 31).mirror()
+                .addBox(-1.5F, -2F, -0.5F, 0F, 2F, 1F, EnumSet.of(Direction.WEST)).mirror(false)
+                .texOffs(38, 32).mirror()
+                .addBox(-1.5F, -2F, -0.5F, 3F, 2F, 0F, EnumSet.of(Direction.SOUTH)).mirror(false)
+                .texOffs(43, 31).mirror()
+                .addBox(1.5F, -2F, -0.5F, 0F, 2F, 1F, EnumSet.of(Direction.EAST)).mirror(false)
+                .texOffs(45, 32).mirror()
+                .addBox(-1.5F, -2F, 0.5F, 3F, 2F, 0F, EnumSet.of(Direction.NORTH)).mirror(false),
                 PartPose.offsetAndRotation(-2F, -6F, -2.5F, -0.0873F, 0F, -0.2094F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
                 .texOffs(48, 12)
@@ -513,7 +667,7 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, -1.5F, 4.5F, -0.9599F, 0F, 0F));
         PartDefinition p_tail2 = p_tail.addOrReplaceChild("tail2", CubeListBuilder.create()
                 .texOffs(48, 19)
-                .addBox(-1F, -1F, 0F, 2F, 2F, 4F),
+                .addBox(-1F, -1F, 0F, 2F, 2F, 4F, new CubeDeformation(-0.15F, 0F, 0F)),
                 PartPose.offsetAndRotation(0F, 0F, 5F, 0.6981F, 0F, 0F));
         PartDefinition p_tail3 = p_tail2.addOrReplaceChild("tail3", CubeListBuilder.create()
                 .texOffs(18, 20)
@@ -525,9 +679,9 @@ public final class PetModels {
                 .texOffs(0, 20)
                 .addBox(-2.5F, -4F, -2F, 5F, 2F, 4F, new CubeDeformation(0.25F))
                 .texOffs(30, 20)
-                .addBox(-2.5F, 0F, -2F, 5F, 5F, 1F, new CubeDeformation(0.2F))
+                .addBox(-2.5F, 0F, -2F, 5F, 5F, 1F, new CubeDeformation(0.35F, 0.2F, 0.2F))
                 .texOffs(42, 25)
-                .addBox(-2.5F, 0F, 1.5F, 5F, 5F, 1F, new CubeDeformation(0.2F)),
+                .addBox(-2.5F, 0F, 1.7F, 5F, 5F, 1F, new CubeDeformation(0.35F, 0.2F, 0.2F)),
                 PartPose.offsetAndRotation(0F, -2F, 1F, 0F, 0F, 0F));
         PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
                 .texOffs(54, 25)
@@ -540,11 +694,11 @@ public final class PetModels {
         PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
                 .texOffs(8, 26)
                 .addBox(-1F, 0F, -1F, 2F, 4F, 2F),
-                PartPose.offsetAndRotation(-1.5F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-1.65F, 20F, 3.3F, 0F, 0F, 0F));
         PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
                 .texOffs(16, 26)
                 .addBox(-1F, 0F, -1F, 2F, 4F, 2F),
-                PartPose.offsetAndRotation(1.5F, 20F, 3.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(1.65F, 20F, 3.3F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -567,11 +721,15 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
         PartDefinition p_sprout_l = p_sprout.addOrReplaceChild("sprout_l", CubeListBuilder.create()
                 .texOffs(0, 21)
-                .addBox(0F, 0F, -1F, 3F, 0F, 2F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(0F, -0.1F, -1F, 3F, 0F, 2F, EnumSet.of(Direction.DOWN))
+                .texOffs(0, 21)
+                .addBox(0F, 0.1F, -1F, 3F, 0F, 2F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(0.5F, -2F, 0F, 0F, 0F, -0.6109F));
         PartDefinition p_sprout_r = p_sprout.addOrReplaceChild("sprout_r", CubeListBuilder.create()
                 .texOffs(0, 23)
-                .addBox(-3F, 0F, -1F, 3F, 0F, 2F, EnumSet.of(Direction.DOWN, Direction.UP)),
+                .addBox(-3F, -0.1F, -1F, 3F, 0F, 2F, EnumSet.of(Direction.DOWN))
+                .texOffs(0, 23)
+                .addBox(-3F, 0.1F, -1F, 3F, 0F, 2F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(-0.5F, -2F, 0F, 0F, 0F, 0.6109F));
         PartDefinition p_arm_l = p_body.addOrReplaceChild("arm_l", CubeListBuilder.create()
                 .texOffs(52, 8)
@@ -593,7 +751,7 @@ public final class PetModels {
                 .texOffs(16, 20)
                 .addBox(-2.5F, -2.5F, 0F, 5F, 2F, 3F, new CubeDeformation(0.25F))
                 .texOffs(30, 0)
-                .addBox(-2.5F, -1F, -7F, 8F, 1F, 7F, new CubeDeformation(0.2F)),
+                .addBox(-2.5F, -1F, -7F, 8F, 1F, 7F, new CubeDeformation(0.4F, 0.2F, 0.2F)),
                 PartPose.offsetAndRotation(-1.5F, -4F, 3.5F, 0F, 0F, 0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l", CubeListBuilder.create()
                 .texOffs(32, 20)
@@ -613,15 +771,15 @@ public final class PetModels {
                 .texOffs(0, 0)
                 .addBox(-4F, -4F, -2F, 8F, 4F, 7F)
                 .texOffs(16, 18)
-                .addBox(-3F, -5F, -1F, 6F, 1F, 5F),
+                .addBox(-3F, -5F, -1F, 6F, 1F, 5F, new CubeDeformation(-0.15F, 0F, 0F)),
                 PartPose.offsetAndRotation(0F, 22F, 0F, 0F, 0F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(30, 0)
-                .addBox(-4F, -3F, -5F, 8F, 4F, 5F)
+                .addBox(-4F, -3F, -5F, 8F, 4F, 5F, new CubeDeformation(-0.15F, 0F, 0F))
                 .texOffs(44, 30)
-                .addBox(-4F, -5F, -4.5F, 3F, 2F, 3F)
+                .addBox(-3.85F, -5F, -4.5F, 3F, 2F, 3F)
                 .texOffs(0, 35)
-                .addBox(1F, -5F, -4.5F, 3F, 2F, 3F),
+                .addBox(0.85F, -5F, -4.5F, 3F, 2F, 3F),
                 PartPose.offsetAndRotation(0F, -3F, -2F, 0F, 0F, 0F));
         PartDefinition p_tongue = p_head.addOrReplaceChild("tongue", CubeListBuilder.create()
                 .texOffs(0, 18)
@@ -629,9 +787,11 @@ public final class PetModels {
                 PartPose.offsetAndRotation(0F, 0.5F, -5F, 0F, 0F, 0F));
         PartDefinition p_hat = p_head.addOrReplaceChild("hat", CubeListBuilder.create()
                 .texOffs(0, 11)
-                .addBox(-3.5F, 0F, -3.5F, 7F, 0F, 7F, EnumSet.of(Direction.DOWN, Direction.UP))
+                .addBox(-3.5F, -0.1F, -3.5F, 7F, 0F, 7F, EnumSet.of(Direction.DOWN))
+                .texOffs(0, 11)
+                .addBox(-3.5F, 0.1F, -3.5F, 7F, 0F, 7F, EnumSet.of(Direction.UP))
                 .texOffs(36, 24)
-                .addBox(-2F, -2F, -2F, 4F, 2F, 4F)
+                .addBox(-2F, -2F, -2F, 4F, 2F, 4F, EnumSet.of(Direction.DOWN, Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH))
                 .texOffs(12, 35)
                 .addBox(-1.5F, -3F, -1.5F, 3F, 1F, 3F),
                 PartPose.offsetAndRotation(0F, -3F, -1F, -0.1396F, 0F, 0.1047F));
@@ -645,18 +805,18 @@ public final class PetModels {
                 .texOffs(16, 24)
                 .addBox(-3F, -4F, -2F, 6F, 2F, 4F, new CubeDeformation(0.25F))
                 .texOffs(8, 30)
-                .addBox(-4F, 0F, -1.5F, 8F, 4F, 1F, new CubeDeformation(0.2F))
+                .addBox(-4F, 0F, -1.5F, 8F, 4F, 1F, new CubeDeformation(0.2F, 0.3F, 0.2F))
                 .texOffs(26, 30)
-                .addBox(-4F, 0F, 1F, 8F, 4F, 1F, new CubeDeformation(0.2F)),
+                .addBox(-4F, 0F, 1F, 8F, 4F, 1F, new CubeDeformation(0.2F, 0.3F, 0.2F)),
                 PartPose.offsetAndRotation(0F, -4F, 2.5F, 0F, 0F, 0F));
         PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
                 .texOffs(52, 24)
                 .addBox(-1F, 0F, -1F, 2F, 4F, 2F),
-                PartPose.offsetAndRotation(3F, 20F, -5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(3.15F, 20F, -5F, 0F, 0F, 0F));
         PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
                 .texOffs(0, 25)
                 .addBox(-1F, 0F, -1F, 2F, 4F, 2F),
-                PartPose.offsetAndRotation(-3F, 20F, -5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-3.15F, 20F, -5F, 0F, 0F, 0F));
         PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
                 .texOffs(30, 9)
                 .addBox(0F, -3F, -3F, 3F, 4F, 5F)
@@ -680,31 +840,39 @@ public final class PetModels {
                 .addBox(-5F, -6F, -4F, 10F, 6F, 8F)
                 .texOffs(0, 26)
                 .addBox(-4.5F, -6.5F, -3.5F, 9F, 0F, 7F, EnumSet.of(Direction.DOWN))
-                .texOffs(22, 39)
-                .addBox(-4F, -7F, -4F, 2F, 1F, 1F)
-                .texOffs(28, 39)
-                .addBox(-1F, -7F, -4F, 2F, 1F, 1F)
-                .texOffs(34, 39)
-                .addBox(2F, -7F, -4F, 2F, 1F, 1F),
+                .texOffs(-9, 26)
+                .addBox(-4.5F, -6.5F, -3.5F, 9F, 0F, 7F, EnumSet.of(Direction.UP)),
                 PartPose.offsetAndRotation(0F, 21F, 0F, 0F, 0F, 0F));
+        PartDefinition p_teeth = p_body.addOrReplaceChild("teeth", CubeListBuilder.create()
+                .texOffs(22, 39)
+                .addBox(-4F, -1F, 0F, 2F, 1F, 1F)
+                .texOffs(28, 39)
+                .addBox(-1F, -1F, 0F, 2F, 1F, 1F, new CubeDeformation(-0.15F, 0.05F, 0F))
+                .texOffs(34, 39)
+                .addBox(2F, -1F, 0F, 2F, 1F, 1F),
+                PartPose.offsetAndRotation(0F, -6F, -4.15F, 0F, 0F, 0F));
         PartDefinition p_tongue = p_body.addOrReplaceChild("tongue", CubeListBuilder.create()
                 .texOffs(40, 33)
                 .addBox(-1.5F, -0.4F, -2.5F, 3F, 1F, 5F),
-                PartPose.offsetAndRotation(0F, -6.6F, -1F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(0F, -6.4F, -1F, 0F, 0F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 14)
-                .addBox(-5F, -4F, -8F, 10F, 4F, 8F)
+                .addBox(-5F, -4F, -8F, 10F, 4F, 8F, new CubeDeformation(0.15F, 0F, 0F))
                 .texOffs(32, 26)
                 .addBox(-4.5F, 0.4F, -7.5F, 9F, 0F, 7F, EnumSet.of(Direction.UP))
-                .texOffs(40, 39)
-                .addBox(-3F, 0F, -8F, 1F, 1F, 1F)
-                .texOffs(44, 39)
-                .addBox(0F, 0F, -8F, 1F, 1F, 1F)
-                .texOffs(48, 39)
-                .addBox(2.5F, 0F, -8F, 1F, 1F, 1F)
+                .texOffs(41, 26)
+                .addBox(-4.5F, 0.4F, -7.5F, 9F, 0F, 7F, EnumSet.of(Direction.DOWN))
                 .texOffs(16, 39)
-                .addBox(-1F, -1F, -8.5F, 2F, 2F, 1F),
+                .addBox(-1F, -0.8F, -8.5F, 2F, 2F, 1F),
                 PartPose.offsetAndRotation(0F, -6F, 4F, -0.2094F, 0F, 0F));
+        PartDefinition p_fangs = p_head.addOrReplaceChild("fangs", CubeListBuilder.create()
+                .texOffs(40, 39)
+                .addBox(-3.2F, 0F, 0F, 1F, 1F, 1F)
+                .texOffs(44, 39)
+                .addBox(-0.4F, 0F, 0F, 1F, 1F, 1F)
+                .texOffs(48, 39)
+                .addBox(2.4F, 0F, 0F, 1F, 1F, 1F),
+                PartPose.offsetAndRotation(0F, 0F, -8.3F, 0F, 0F, 0F));
         PartDefinition p_backpack = p_head.addOrReplaceChild("backpack", CubeListBuilder.create()
                 .texOffs(0, 33)
                 .addBox(-3F, -2F, -2F, 6F, 2F, 4F)
@@ -714,19 +882,19 @@ public final class PetModels {
         PartDefinition p_leg_fr = root.addOrReplaceChild("leg_fr", CubeListBuilder.create()
                 .texOffs(56, 33)
                 .addBox(-1F, 0F, -1F, 2F, 3F, 2F),
-                PartPose.offsetAndRotation(-3.5F, 21F, -2.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-3.6F, 21F, -2.5F, 0F, 0F, 0F));
         PartDefinition p_leg_fl = root.addOrReplaceChild("leg_fl", CubeListBuilder.create()
                 .texOffs(56, 38)
                 .addBox(-1F, 0F, -1F, 2F, 3F, 2F),
-                PartPose.offsetAndRotation(3.5F, 21F, -2.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(3.6F, 21F, -2.5F, 0F, 0F, 0F));
         PartDefinition p_leg_br = root.addOrReplaceChild("leg_br", CubeListBuilder.create()
                 .texOffs(0, 39)
                 .addBox(-1F, 0F, -1F, 2F, 3F, 2F),
-                PartPose.offsetAndRotation(-3.5F, 21F, 2.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(-3.4F, 21F, 2.5F, 0F, 0F, 0F));
         PartDefinition p_leg_bl = root.addOrReplaceChild("leg_bl", CubeListBuilder.create()
                 .texOffs(8, 39)
                 .addBox(-1F, 0F, -1F, 2F, 3F, 2F),
-                PartPose.offsetAndRotation(3.5F, 21F, 2.5F, 0F, 0F, 0F));
+                PartPose.offsetAndRotation(3.4F, 21F, 2.5F, 0F, 0F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 }

@@ -24,9 +24,9 @@ def mats():
 def rig():
     body = Bone('body', (0, 16, 0))
     body.add(box(*TORSO, 'basalt', 'torso'))
-    body.add(box(-2, -4, -4, 4, 1, 8, 'basalt', 'torso_top'))
+    body.add(box(-2, -4, -4, 4, 1, 8, 'basalt', 'torso_top', inflate=(0, 0, -0.15)))
     for z, hgt in ((-3, 2), (0, 3), (3, 2)):
-        body.add(box(-0.5, -4 - hgt, z - 1, 1, hgt, 2, 'basalt', 'shard'))
+        body.add(box(-0.5, -4 - hgt, z - 1, 1, hgt, 2, 'basalt', 'shard', inflate=(0, 0, -0.15)))
 
     head = Bone('head', (0, -2, -5))
     head.add(box(-3.5, -5, -5, 7, 6, 6, 'basalt', 'head'))
@@ -37,10 +37,10 @@ def rig():
     ear_r = Bone('ear_r', (-2, -5, -2.5), (-10, 0, -12)).add(box(-1, -4, -0.5, 2, 4, 1, 'basalt', 'ear'))
     head.add(jaw, ear_l, ear_r)
 
-    tail = Bone('tail', (0, -2, 5), (35, 0, 0)).add(box(-1, -1, 0, 2, 2, 5, 'basalt', 'tail'))
-    tail2 = Bone('tail2', (0, 0, 5), (-20, 0, 0)).add(box(-1, -1, 0, 2, 2, 3, 'basalt', 'tail2'))
+    tail = Bone('tail', (0, -1.85, 5), (35, 0, 0)).add(box(-1, -1, 0, 2, 2, 5, 'basalt', 'tail'))     # held straight it is not level with the back
+    tail2 = Bone('tail2', (0, 0, 5), (-20, 0, 0)).add(box(-1, -1, 0, 2, 2, 3, 'basalt', 'tail2', inflate=(-0.15, 0, 0)))
     flame = Bone('tail3', (0, 0, 3))
-    flame.add(box(-2.5, -4, 0, 5, 5, 0, 'flame', 'flame_a', faces=('front', 'back')))
+    flame.add(box(-2.5, -4, 0.25, 5, 5, 0, 'flame', 'flame_a', faces=('front', 'back')))
     flame.add(box(0, -4, -2.5, 0, 5, 5, 'flame', 'flame_b', faces=('right', 'left')))
     tail2.add(flame)
     tail.add(tail2)
@@ -48,7 +48,7 @@ def rig():
     body.add(head, tail, backpack((0, -3, 1.5), TORSO, (-1, 3)))
 
     legs = []
-    for name, x, z in (('leg_fr', -1.75, -3.5), ('leg_fl', 1.75, -3.5), ('leg_br', -1.75, 3.5), ('leg_bl', 1.75, 3.5)):
+    for name, x, z in (('leg_fr', -1.65, -3.5), ('leg_fl', 1.65, -3.5), ('leg_br', -1.83, 3.6), ('leg_bl', 1.83, 3.6)):
         legs.append(Bone(name, (x, 19, z)).add(box(-1, 0, -1, 2, 5, 2, 'basalt', 'leg')))
     return [body] + legs
 

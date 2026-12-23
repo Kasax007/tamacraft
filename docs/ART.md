@@ -8,6 +8,11 @@ Minecraft update, only a bit cuter. Young audience: friendly faces, soft colours
 * 16 texels per block, never mixed densities. Block textures 16×16 (per face), item sprites 16×16,
   particle sprites 8×8 (emote bubbles 16×16 shown at small size), entity textures 64×64 (128×64 if needed).
 * Models are built from boxes on a 1-px grid (no half pixels except for flat planes).
+* Never two faces in the same plane, that flickers (z-fighting). A detail that lies on a surface is lifted by
+  0.15 to 0.25 px, a part nobody can see is left out, and two flat sheets back to back are 0.2 px apart. The same goes
+  for poses: folded wings and tucked-in legs stop a little before they are level with the body. `./gradlew test` checks it.
+* Pets are drawn from the outside only. So both sides of a wing or leaf need the same outline, and where one can look into
+  a part (a notch in an ear) it needs inner sides, which `tools/petart/build.py` adds by itself.
 
 ## Colour
 

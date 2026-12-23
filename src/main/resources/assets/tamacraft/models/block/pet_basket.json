@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "tamacraft:block/furniture",
   "textures": {
     "weave": "tamacraft:block/pet_basket_weave",
     "rim": "tamacraft:block/pet_basket_rim",
