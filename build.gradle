@@ -89,6 +89,7 @@ loom {
 // ./gradlew runClientGameTest -Ptests=blocks (or pets) runs only that part of the client tests;
 // -Ptests=checks runs only the functional pet checks and real-click tests (no screenshots); combine: -Ptests=blocks,checks
 // -Ptests=zfight (never part of a normal run): series of pictures with small camera steps, to look for flickering faces
+// -Ptests=plush (never part of a normal run either): all plushies as items, in slots, hands, item frames and so on
 tasks.matching { it.name == 'runClientGameTest' }.configureEach {
 	if (project.hasProperty('tests')) jvmArgs "-Dtama.tests=${project.property('tests')}"
 }

@@ -490,25 +490,36 @@ for bid, (prop, kind, default) in DYED.items():
 PLUSH_WOOL = {'desert_dragon': 'yellow', 'jungle_dragon': 'lime', 'tide_dragon': 'cyan', 'frost_penguin': 'black',
               'ember_pup': 'orange', 'sculk_wisp': 'cyan', 'void_kitten': 'magenta', 'pebble_golem': 'gray', 'hex_toad': 'green',
               'mimic': 'yellow'}
+# As an item it stands upright and looks south, like the front of vanilla's chest item, so it takes the turns of that one. (Not
+# those of the copper golem statue: that model stands on its head by itself.) Light from the front, else the face would be the
+# darkest side in a slot. Fixed: z -0.25, else the frost penguin's flippers would be level with the leather of an item frame.
 write(os.path.join(ASSETS, 'models/item/template_plush.json'), {
+    'gui_light': 'front',
     'textures': {'particle': 'minecraft:block/white_wool'},
-    'display': {   # as vanilla's template_copper_golem_statue, scaled for a smaller figure (fixed: z -0.25, else
-                   # the frost penguin's flippers would be level with the leather of an item frame and flicker)
-        'gui': {'rotation': [30, 45, 180], 'translation': [0, 2, 0], 'scale': [0.85, 0.85, 0.85]},
-        'ground': {'rotation': [0, 0, 180], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
-        'firstperson_righthand': {'rotation': [0, -45, 180], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
-        'firstperson_lefthand': {'rotation': [0, -45, 180], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
-        'thirdperson_righthand': {'rotation': [0, -45, 180], 'translation': [0, 4, 0], 'scale': [0.5, 0.5, 0.5]},
-        'thirdperson_lefthand': {'rotation': [0, -45, 180], 'translation': [0, 4, 0], 'scale': [0.5, 0.5, 0.5]},
-        'fixed': {'rotation': [0, 180, 180], 'translation': [0, 3, -0.25], 'scale': [0.75, 0.75, 0.75]},
-        'on_shelf': {'rotation': [0, 0, 180], 'translation': [0, 8, 0], 'scale': [1, 1, 1]},
-        'head': {'rotation': [0, 180, 180], 'translation': [0, 22.5, 0], 'scale': [1, 1, 1]},
+    'display': {
+        'ground': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]},
+        'firstperson_righthand': {'rotation': [0, -45, 0], 'translation': [0, 3.5, 0], 'scale': [0.3, 0.3, 0.3]},
+        'firstperson_lefthand': {'rotation': [0, -45, 0], 'translation': [0, 3.5, 0], 'scale': [0.3, 0.3, 0.3]},
+        'thirdperson_righthand': {'rotation': [75, 180, 0], 'translation': [0, 1, 1], 'scale': [0.5, 0.5, 0.5]},
+        'thirdperson_lefthand': {'rotation': [75, 180, 0], 'translation': [0, 1, 1], 'scale': [0.5, 0.5, 0.5]},
+        'on_shelf': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
+        'head': {'rotation': [0, 180, 0], 'translation': [0, 14.5, 0], 'scale': [1, 1, 1]},
     }})
+# They are all equally high, but ears, wings and tails stick out differently: the scale that fits into a slot, how far it has to
+# move to the right and up to be in the middle there, and how far up in an item frame. PlushItemTest checks these numbers.
+PLUSH_FIT = {'desert_dragon': (1, 0.35, 3.1, 1.65), 'jungle_dragon': (1, -0.5, 3.9, 2.1), 'tide_dragon': (1, 0.2, 3.4, 1.85),
+             'frost_penguin': (1, 0, 2.95, 2.3), 'ember_pup': (0.9, 0.75, 2.4, 1.25), 'sculk_wisp': (1, 0, -1.3, -0.4),
+             'void_kitten': (0.9, -1.4, 3.9, 1.7), 'pebble_golem': (1, 0, 3.3, 2.65), 'hex_toad': (0.8, 0.05, 3.15, 1.4),
+             'mimic': (1, 0.3, 3.45, 2.65)}
 for pid in PETS:
     bid = f'{pid}_plush'
     write(os.path.join(ASSETS, 'blockstates', bid + '.json'), {'variants': {'': {'model': f'tamacraft:block/{bid}'}}})
     write(os.path.join(ASSETS, 'models/block', bid + '.json'), {'textures': {'particle': f'minecraft:block/{PLUSH_WOOL[pid]}_wool'}})
+    scale, right, up, frame_up = PLUSH_FIT[pid]
+    write(os.path.join(ASSETS, 'models/item', bid + '.json'), {'parent': 'tamacraft:item/template_plush', 'display': {
+        'gui': {'rotation': [30, 45, 0], 'translation': [right, up, 0], 'scale': [scale] * 3},
+        'fixed': {'rotation': [0, 180, 0], 'translation': [0, frame_up, -0.25], 'scale': [0.75, 0.75, 0.75]}}})
     write(os.path.join(ASSETS, 'items', bid + '.json'), {'model': {
-        'type': 'minecraft:special', 'base': 'tamacraft:item/template_plush', 'model': {'type': 'tamacraft:plush', 'species': pid},
+        'type': 'minecraft:special', 'base': f'tamacraft:item/{bid}', 'model': {'type': 'tamacraft:plush', 'species': pid},
         'transformation': {'left_rotation': [0, 0, 0, 1], 'right_rotation': [0, 0, 0, 1], 'scale': [1, -1, -1], 'translation': [0.5, 1.5, 0.5]}}})
 print('loot tables, plush assets and dyed item models written')

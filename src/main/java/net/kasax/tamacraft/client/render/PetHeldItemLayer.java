@@ -39,6 +39,9 @@ public class PetHeldItemLayer extends RenderLayer<PetRenderState, PetModel> {
         poseStack.translate(mouth[0] / 16F, mouth[1] / 16F, mouth[2] / 16F);
         poseStack.rotateDegrees(Axis.XP, 90);
         poseStack.scale(0.55F, 0.55F, 0.55F);
+        if (state.heldPlush) {
+            poseStack.rotateDegrees(Axis.ZP, 180);      // held by its feet, face up; else its head would be in the mouth
+        }
         state.heldItem.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
     }

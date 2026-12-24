@@ -1,30 +1,14 @@
 {
+  "gui_light": "front",
   "textures": {
     "particle": "minecraft:block/white_wool"
   },
   "display": {
-    "gui": {
-      "rotation": [
-        30,
-        45,
-        180
-      ],
-      "translation": [
-        0,
-        2,
-        0
-      ],
-      "scale": [
-        0.85,
-        0.85,
-        0.85
-      ]
-    },
     "ground": {
       "rotation": [
         0,
         0,
-        180
+        0
       ],
       "translation": [
         0,
@@ -41,11 +25,11 @@
       "rotation": [
         0,
         -45,
-        180
+        0
       ],
       "translation": [
         0,
-        2,
+        3.5,
         0
       ],
       "scale": [
@@ -58,11 +42,11 @@
       "rotation": [
         0,
         -45,
-        180
+        0
       ],
       "translation": [
         0,
-        2,
+        3.5,
         0
       ],
       "scale": [
@@ -73,14 +57,14 @@
     },
     "thirdperson_righthand": {
       "rotation": [
-        0,
-        -45,
-        180
+        75,
+        180,
+        0
       ],
       "translation": [
         0,
-        4,
-        0
+        1,
+        1
       ],
       "scale": [
         0.5,
@@ -90,14 +74,14 @@
     },
     "thirdperson_lefthand": {
       "rotation": [
-        0,
-        -45,
-        180
+        75,
+        180,
+        0
       ],
       "translation": [
         0,
-        4,
-        0
+        1,
+        1
       ],
       "scale": [
         0.5,
@@ -105,32 +89,15 @@
         0.5
       ]
     },
-    "fixed": {
-      "rotation": [
-        0,
-        180,
-        180
-      ],
-      "translation": [
-        0,
-        3,
-        -0.25
-      ],
-      "scale": [
-        0.75,
-        0.75,
-        0.75
-      ]
-    },
     "on_shelf": {
       "rotation": [
         0,
         0,
-        180
+        0
       ],
       "translation": [
         0,
-        8,
+        0,
         0
       ],
       "scale": [
@@ -143,11 +110,11 @@
       "rotation": [
         0,
         180,
-        180
+        0
       ],
       "translation": [
         0,
-        22.5,
+        14.5,
         0
       ],
       "scale": [

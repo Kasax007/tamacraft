@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:special",
-    "base": "tamacraft:item/template_plush",
+    "base": "tamacraft:item/sculk_wisp_plush",
     "model": {
       "type": "tamacraft:plush",
       "species": "sculk_wisp"

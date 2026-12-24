@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:special",
-    "base": "tamacraft:item/template_plush",
+    "base": "tamacraft:item/jungle_dragon_plush",
     "model": {
       "type": "tamacraft:plush",
       "species": "jungle_dragon"

@@ -6,6 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.mojang.math.Transformation;
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -150,7 +152,7 @@ final class Scenes {
             }
             case "minecraft:special" -> {
                 PetSpecies s = PetSpecies.byId(m.getAsJsonObject("model").get("species").getAsString());
-                out.put(s.id() + " plush", plushItem(s, JsonModel.load(m.get("base").getAsString()), place));
+                out.put(s.id() + " plush", plushItem(s, place));
             }
             default -> throw new IllegalStateException("The z-fighting check does not know item models of type " + type);
         }
@@ -209,25 +211,34 @@ final class Scenes {
 
     /** An item in that hand. */
     static List<Face> inHand(List<Face> item, boolean left, boolean slim) {
-        ModelPart arm = LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, slim), 64, 64).bakeRoot().getChild(left ? "left_arm" : "right_arm");
-        return moved(item, p -> {       // PlayerModel.translateToHand and ItemInHandLayer.submitArmWithItem
-            arm.x += slim ? left ? -0.5F : 0.5F : 0;
-            arm.translateAndRotate(p);
-            p.rotateDegrees(Axis.XP, -90);
-            p.rotateDegrees(Axis.YP, 180);
-            p.translate((left ? -1 : 1) / 16F, 2 / 16F, -10 / 16F);
-        });
+        return moved(item, p -> toHand(p, left, slim, 0));
     }
 
-    private static List<Face> plushItem(PetSpecies s, JsonModel base, ItemDisplayContext place) {
-        PoseStack p = new PoseStack();
-        base.transform(place).apply(place.leftHand(), p.last());
-        p.translate(0.5F, 1.5F, 0.5F);      // the transformation in the item definition
-        p.scale(1, -1, -1);
+    /** To the item in a hand, with the arm lifted by {@code lift}: PlayerModel.translateToHand and ItemInHandLayer.submitArmWithItem. */
+    static void toHand(PoseStack p, boolean left, boolean slim, float lift) {
+        ModelPart arm = LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, slim), 64, 64).bakeRoot().getChild(left ? "left_arm" : "right_arm");
+        arm.x += slim ? left ? -0.5F : 0.5F : 0;
+        arm.xRot = -lift;
+        arm.translateAndRotate(p);
+        p.rotateDegrees(Axis.XP, -90);
+        p.rotateDegrees(Axis.YP, 180);
+        p.translate((left ? -1 : 1) / 16F, 2 / 16F, -10 / 16F);
+    }
+
+    private static List<Face> plushItem(PetSpecies s, ItemDisplayContext place) {
         List<Face> out = new ArrayList<>();
         PetModel model = new PetModel(LAYERS.bakeLayer(TamacraftClient.LAYERS.get(s)), s);
+        PoseStack p = new PoseStack();
+        toPlush(p, s, place);
         new PlushSpecialRenderer(s, model, LAYERS.bakeLayer(PlushTag.LAYER)).submit(p, Recorder.into(out, "plush "), 0, 0, false, 0);
         return out;
+    }
+
+    /** From where an item is drawn to where the plush itself is: head up, looking north and with its feet at y 24, but y points down. */
+    static void toPlush(PoseStack p, PetSpecies s, ItemDisplayContext place) {
+        JsonObject m = JsonParser.parseString(JsonModel.read(ASSETS + "items/" + s.id() + "_plush.json")).getAsJsonObject().getAsJsonObject("model");
+        JsonModel.load(m.get("base").getAsString()).transform(place).apply(place.leftHand(), p.last());
+        p.mulPose(Transformation.EXTENDED_CODEC.parse(JsonOps.INSTANCE, m.get("transformation")).getOrThrow());
     }
 
     /** An item frame that faces north, on a wall; middle of the block at the origin. */

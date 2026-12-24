@@ -25,6 +25,8 @@ public class PetRenderState extends LivingEntityRenderState {
     public Identifier texture;
     public @Nullable Identifier glowTexture;
     public final ItemStackRenderState heldItem = new ItemStackRenderState();
+    /** The held item is a plush, which stands upright like a block instead of lying flat like a toy. */
+    public boolean heldPlush;
 
     public boolean has(int flag) {
         return (this.flags & flag) != 0;

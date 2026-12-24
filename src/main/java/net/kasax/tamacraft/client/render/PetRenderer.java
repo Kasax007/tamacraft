@@ -6,6 +6,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kasax.tamacraft.Tamacraft;
+import net.kasax.tamacraft.block.PlushBlock;
 import net.kasax.tamacraft.client.model.PetModel;
 import net.kasax.tamacraft.pet.PetAction;
 import net.kasax.tamacraft.pet.PetSpecies;
@@ -15,6 +16,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.jspecify.annotations.Nullable;
 
@@ -54,6 +56,7 @@ public class PetRenderer extends MobRenderer<TamaPet, PetRenderState, PetModel> 
         state.texture = TamaPet.texture(this.species, state.expression);
         state.glowTexture = glowFor(state.expression);
         this.itemModelResolver.updateForLiving(state.heldItem, pet.getCarried(), ItemDisplayContext.GROUND, pet);
+        state.heldPlush = pet.getCarried().getItem() instanceof BlockItem item && item.getBlock() instanceof PlushBlock;
     }
 
     private static String expression(TamaPet pet, PetRenderState s) {

@@ -137,4 +137,4 @@ functional checks as `[TamaTest] PASS/FAIL`. Headless: start `Xvfb :98`, then ru
 
 `./gradlew test` (part of every build) looks for z-fighting: it puts all blocks, items and pets together the way the
 game draws them, in every pose, and fails with a list if two visible faces lie in the same plane, or if one can look
-through a pet.
+through a pet. It also checks that plushies stand upright as items, wherever they are drawn, and fit into their slots.

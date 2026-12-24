@@ -13,6 +13,8 @@ No more flickering surfaces (z-fighting).
 - Things that reach into each other no longer flicker there: Running Wheels and plushies that stand side by side, the
   Sculk Wisp in the Pet House, a block on top of an open Toy Box, and the egg behind the glass of the Pet Incubator
 - Beds, nests, bowls and wheels sit cleanly in item frames and on shelves
+- Plushies no longer stand on their heads as items: they are upright in slots, in hands, in item frames, on shelves
+  and on the ground, and slots show the whole plush
 - The Hex Toad's heart eyes no longer have holes
 - Apart from that everything looks the same, and your worlds and pets load as they are
 

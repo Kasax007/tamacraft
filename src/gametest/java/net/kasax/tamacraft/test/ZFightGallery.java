@@ -32,6 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,12 +41,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.ShelfBlock;
+import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Pictures of everything the mod draws, for the eye check after a change to a model: near, and 10 to 25 blocks away. The world
  * stands still and each view is taken several times with the camera a few millimetres further: what jumps between them flickers
  * in the game. Only on request: {@code ./gradlew runClientGameTest -Ptests=zfight}. ZFightTest does the calculation.
+ * {@code -Ptests=plush}: only the plushies, one picture per view, in every place where they are drawn (see PlushItemTest).
  */
 public class ZFightGallery implements FabricClientGameTest {
     private static final int Y = -60;   // flat world ground is at y=-61
@@ -56,7 +60,8 @@ public class ZFightGallery implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (!System.getProperty("tama.tests", "all").contains("zfight")) {
+        String tests = System.getProperty("tama.tests", "all");
+        if (!tests.contains("zfight") && !tests.contains("plush")) {
             return;
         }
         this.ctx = context;
@@ -69,12 +74,17 @@ public class ZFightGallery implements FabricClientGameTest {
             cmd("weather clear");
             cmd("gamerule advance_time false");
             ctx.waitTicks(40);
-            pets();
-            petsFar();
-            blocks();
-            furniture();
-            together();
-            items();
+            if (tests.contains("zfight")) {
+                pets();
+                petsFar();
+                blocks();
+                furniture();
+                together();
+                items();
+            }
+            if (tests.contains("plush")) {
+                plushies();
+            }
         }
     }
 
@@ -420,22 +430,7 @@ public class ZFightGallery implements FabricClientGameTest {
                 new ItemStack(ModBlocks.TREAT_DISPENSER));
         fov(70);
         for (int i = 0; i < held.size(); i += 2) {
-            ItemStack main = held.get(i), off = held.get(i + 1);
-            server.runOnServer(s -> {
-                player(s).setItemInHand(InteractionHand.MAIN_HAND, main);
-                player(s).setItemInHand(InteractionHand.OFF_HAND, off);
-            });
-            hud(true);
-            look(0.5, 1.7, 0.5, 5, 1.2);
-            ctx.waitTicks(15);
-            ctx.takeScreenshot(TestScreenshotOptions.of("z6_hand_" + i / 2 + "_first").disableCounterPrefix());
-            hud(false);
-            for (CameraType type : new CameraType[]{CameraType.THIRD_PERSON_BACK, CameraType.THIRD_PERSON_FRONT}) {
-                ctx.runOnClient(mc -> mc.options.setCameraType(type));
-                ctx.waitTicks(4);
-                ctx.takeScreenshot(TestScreenshotOptions.of("z6_hand_" + i / 2 + (type == CameraType.THIRD_PERSON_BACK ? "_back" : "_front")).disableCounterPrefix());
-            }
-            ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+            hands("z6_hand_" + i / 2, held.get(i), held.get(i + 1));
         }
         server.runOnServer(s -> {
             player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -443,24 +438,137 @@ public class ZFightGallery implements FabricClientGameTest {
         });
         hud(true);
         for (int row = 0; row < 3; row++) {
-            int down = row;
-            ctx.runOnClient(mc -> {
-                mc.gui.toastManager().clear();
-                mc.gui.hud.getChat().clearMessages(true);
-                CreativeModeInventoryScreen inv = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false);
-                mc.gui.setScreen(inv);
-                inv.setSelectedTab(BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(ModTab.KEY));
-                for (int i = 0; i < down * 4; i++) {
-                    inv.mouseScrolled(0, 0, 0, -1);
-                }
-            });
-            ctx.waitTicks(2);
-            ctx.getInput().setCursorPos(1, 1);      // no tooltip in front of the items
-            ctx.waitTicks(3);
-            ctx.takeScreenshot(TestScreenshotOptions.of("z7_inventory_" + row).disableCounterPrefix());
+            creativeTab("z7_inventory_" + row, row * 4);
         }
         ctx.runOnClient(mc -> mc.gui.setScreen(null));
         hud(false);
         fov(60);
+    }
+
+    /** Something in each hand, as the player sees it and from outside. */
+    private void hands(String name, ItemStack main, ItemStack off) {
+        server.runOnServer(s -> {
+            player(s).setItemInHand(InteractionHand.MAIN_HAND, main);
+            player(s).setItemInHand(InteractionHand.OFF_HAND, off);
+        });
+        hud(true);
+        look(0.5, 1.7, 0.5, 5, 1.2);
+        ctx.waitTicks(15);
+        noMessages();
+        ctx.takeScreenshot(TestScreenshotOptions.of(name + "_first").disableCounterPrefix());
+        hud(false);
+        for (CameraType type : new CameraType[]{CameraType.THIRD_PERSON_BACK, CameraType.THIRD_PERSON_FRONT}) {
+            ctx.runOnClient(mc -> mc.options.setCameraType(type));
+            ctx.waitTicks(4);
+            ctx.takeScreenshot(TestScreenshotOptions.of(name + (type == CameraType.THIRD_PERSON_BACK ? "_back" : "_front")).disableCounterPrefix());
+        }
+        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    /** Takes chat lines and toasts off the screen. */
+    private void noMessages() {
+        ctx.runOnClient(mc -> {
+            mc.gui.toastManager().clear();
+            mc.gui.hud.getChat().clearMessages(true);
+        });
+        ctx.waitTick();
+    }
+
+    /** The mod's creative tab, scrolled {@code down} rows. */
+    private void creativeTab(String name, int down) {
+        noMessages();
+        ctx.runOnClient(mc -> {
+            CreativeModeInventoryScreen inv = new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false);
+            mc.gui.setScreen(inv);
+            inv.setSelectedTab(BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(ModTab.KEY));
+            for (int i = 0; i < down; i++) {
+                inv.mouseScrolled(0, 0, 0, -1);
+            }
+        });
+        ctx.waitTicks(2);
+        ctx.getInput().setCursorPos(1, 1);      // no tooltip in front of the items
+        ctx.waitTicks(3);
+        ctx.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
+    }
+
+    // ------------------------------------------------------------------ plushies
+
+    /** All ten as blocks and in item frames, on shelves and on the ground, in a pet's mouth, in both hands and on the head, in slots. */
+    private void plushies() {
+        PetSpecies[] species = PetSpecies.values();
+        List<ItemStack> all = new ArrayList<>();
+        for (PetSpecies s : species) {
+            all.add(new ItemStack(ModBlocks.PLUSHES.get(s)));
+        }
+        fov(40);
+        clear();
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int i = 0; i < 30; i++) {
+                BlockPos wall = new BlockPos(4 - i % 10, Y + i / 10, 6);
+                level.setBlockAndUpdate(wall, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+                if (i < 10) {
+                    level.setBlockAndUpdate(wall.north(), ModBlocks.PLUSHES.get(species[i]).defaultBlockState().setValue(PlushBlock.ROTATION, 7 + i % 2 * 2));
+                } else {
+                    ItemFrame frame = new ItemFrame(level, wall.north(), Direction.NORTH);
+                    frame.setItem(all.get(i % 10));
+                    frame.setRotation(i < 20 ? 0 : i);
+                    level.addFreshEntity(frame);
+                }
+            }
+        });
+        halves("p1_blocks_and_frames", 1, 1.6, 4.6, 1.5);
+
+        clear();
+        server.runOnServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int i = 0; i < 10; i++) {
+                BlockPos shelf = new BlockPos(new int[]{2, 1, -2, -3}[i / 3], Y + 1, 5);
+                level.setBlockAndUpdate(shelf, Blocks.OAK_SHELF.defaultBlockState().setValue(ShelfBlock.FACING, Direction.NORTH));
+                ((ShelfBlockEntity) level.getBlockEntity(shelf)).setItem(i % 3, all.get(i));
+                ItemEntity item = new ItemEntity(level, (4.5 - i) * 0.8, Y, 4.4, all.get(i), 0, 0, 0);
+                item.setPickUpDelay(32767);
+                level.addFreshEntity(item);
+            }
+        });
+        halves("p2_shelves_and_ground", 0.8, 1.7, 4.2, 0.9);
+
+        clear();
+        server.runOnServer(s -> {
+            for (int i = 0; i < 10; i++) {
+                spawn(s.overworld(), player(s), species[i], (4.5 - i) * 0.95, Y, 5, 150).setCarried(all.get((i + 3) % 10));
+            }
+        });
+        halves("p3_mouth", 0.95, 1.1, 4.2, 0.5);
+
+        clear();
+        for (int i = 0; i < 10; i++) {
+            ItemStack hat = all.get((i + 3) % 10);
+            server.runOnServer(s -> player(s).setItemSlot(EquipmentSlot.HEAD, hat));
+            hands("p4_hands_" + i, all.get(i), all.get((i + 5) % 10));
+        }
+        server.runOnServer(s -> {
+            for (int i = 0; i < 9; i++) {
+                player(s).getInventory().setItem(i, all.get(i));
+            }
+        });
+        hud(true);
+        ctx.getInput().resizeWindow(1920, 1200);    // bigger slots
+        creativeTab("p5_slots", (ModItems.TAB_ORDER.size() + ModBlocks.BLOCK_ITEMS.indexOf(all.getFirst().getItem())) / 9);
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+        ctx.getInput().resizeWindow(1280, 800);
+        hud(false);
+    }
+
+    /** Two pictures of a row of ten things that stand {@code gap} apart, the first one on the left. */
+    private void halves(String name, double gap, double height, double far, double at) {
+        ctx.waitTicks(20);
+        freeze(true);
+        for (int half = 0; half < 2; half++) {
+            look((half == 0 ? 2.5 : -2.5) * gap, height, 5 - far, far, at);
+            ctx.waitTicks(6);
+            ctx.takeScreenshot(TestScreenshotOptions.of(name + "_" + half).disableCounterPrefix());
+        }
+        freeze(false);
     }
 }
